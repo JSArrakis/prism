@@ -15,7 +15,7 @@ interface CollectionsData {
 interface CollectionsActions {
   selectedCollection: PrismCurationObj | null;
   collections: PrismCurationObj[];
-  movies: PrismMediaItem[];
+  movies: Movie[];
   addCollection: () => void;
   onEdit: (item: PrismCurationObj) => void;
   onSave: (item: PrismCurationObj) => void;
@@ -46,7 +46,7 @@ const useCollectionsViewModel = (
   const [collections, setCollections] = useState<PrismCurationObj[]>([]);
   const [selectedCollection, setSelectedCollection] =
     useState<PrismCurationObj | null>(null);
-  const [movies, setMovies] = useState<PrismMediaItem[]>([]);
+  const [movies, setMovies] = useState<Movie[]>([]);
 
   useEffect(() => {
     if ($getCollections.data) {

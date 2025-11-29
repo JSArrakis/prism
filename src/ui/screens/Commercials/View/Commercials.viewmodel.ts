@@ -9,14 +9,14 @@ import {
 } from "../../../services/media/useCommercials";
 
 interface CommercialsData {
-  commercials: PrismMediaItem[];
-  selectedCommercial: PrismMediaItem | null;
+  commercials: Commercial[];
+  selectedCommercial: Commercial | null;
   isEditModalOpen: boolean;
 }
 interface CommercialsActions {
-  editCommercial: (commercial: PrismMediaItem) => void;
-  saveCommercial: (commercial: PrismMediaItem) => void;
-  onRemove: (commercial: PrismMediaItem) => void;
+  editCommercial: (commercial: Commercial) => void;
+  saveCommercial: (commercial: Commercial) => void;
+  onRemove: (commercial: Commercial) => void;
   addCommercials: () => void;
 }
 
@@ -32,16 +32,14 @@ const useCommercialsViewModel = (
   const $deleteCommercial = useDeleteCommercial();
   const $updateCommercial = useUpdateCommercial();
 
-  const [savedCommercials, setSavedCommercials] = useState<PrismMediaItem[]>(
-    []
-  );
+  const [savedCommercials, setSavedCommercials] = useState<Commercial[]>([]);
 
-  const [newCommercials, setNewCommercials] = useState<PrismMediaItem[]>([]);
+  const [newCommercials, setNewCommercials] = useState<Commercial[]>([]);
 
-  const [commercials, setCommercials] = useState<PrismMediaItem[]>([]);
+  const [commercials, setCommercials] = useState<Commercial[]>([]);
   const [isEditModalOpen, setEditModalState] = useState(false);
   const [selectedCommercial, setSelectedCommercial] =
-    useState<PrismMediaItem | null>(null);
+    useState<Commercial | null>(null);
 
   useEffect(() => {
     if ($getCommercials.data) {
@@ -50,7 +48,7 @@ const useCommercialsViewModel = (
   }, [$getCommercials.data]);
 
   useEffect(() => {
-    let currentCommercials: PrismMediaItem[] = [];
+    let currentCommercials: Commercial[] = [];
     currentCommercials = [...newCommercials, ...savedCommercials];
     setCommercials(currentCommercials);
   }, [newCommercials, savedCommercials]);
@@ -58,13 +56,16 @@ const useCommercialsViewModel = (
   const addCommercials = async () => {
     const filePaths = await window.electron.openFileDialogHandler();
     if (filePaths.length > 0) {
-      const newCommercials = filePaths.map((commercialPath: string) => ({
-        mediaItemId: normalizeItem(commercialPath),
-        path: commercialPath,
-        tags: ["Default"],
-      }));
+      const newCommercialsList: Commercial[] = filePaths.map(
+        (commercialPath: string) => ({
+          mediaItemId: normalizeItem(commercialPath),
+          title: "",
+          path: commercialPath,
+          tags: [] as Tag[],
+        })
+      );
 
-      for (const commercial of newCommercials) {
+      for (const commercial of newCommercialsList) {
         const existingCommercial = savedCommercials.find(
           (m) => m.mediaItemId === commercial.mediaItemId
         );
@@ -75,7 +76,7 @@ const useCommercialsViewModel = (
     }
   };
 
-  const editCommercial = (commercial: PrismMediaItem) => {
+  const editCommercial = (commercial: Commercial) => {
     if (isEditModalOpen) {
       setEditModalState(false);
       return;
@@ -92,7 +93,7 @@ const useCommercialsViewModel = (
     setEditModalState(true);
   };
 
-  const saveCommercial = (commercial: PrismMediaItem) => {
+  const saveCommercial = (commercial: Commercial) => {
     const deepCopiedCommercial = JSON.parse(JSON.stringify(commercial));
     const existingCommercial = savedCommercials.find(
       (m) => m.mediaItemId === deepCopiedCommercial.mediaItemId
@@ -115,7 +116,7 @@ const useCommercialsViewModel = (
     $createCommercial.mutate(deepCopiedCommercial);
   };
 
-  const onRemove = (item: PrismMediaItem) => {
+  const onRemove = (item: Commercial) => {
     setEditModalState(false);
     if (item.mediaItemId === selectedCommercial?.mediaItemId) {
       setSelectedCommercial(null);

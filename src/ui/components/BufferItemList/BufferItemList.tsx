@@ -4,14 +4,16 @@ import BufferItem from "./BufferItem/BufferItem";
 import BufferEditForm from "../BufferEditForm/BufferEditForm";
 import Modal from "../Modal/Modal";
 
+type BufferType = Short | Commercial | Promo | Bumper;
+
 interface BufferItemListProps {
-  mediaList: PrismMediaItem[];
+  mediaList: BufferType[];
   type: string;
   isEditModalOpen: boolean;
-  selectedItem: PrismMediaItem;
-  onEdit: (item: PrismMediaItem) => void;
-  onSave: (item: PrismMediaItem) => void;
-  onRemove: (item: PrismMediaItem) => void;
+  selectedItem: BufferType;
+  onEdit: (item: BufferType) => void;
+  onSave: (item: BufferType) => void;
+  onRemove: (item: BufferType) => void;
   onAddItem: () => void;
 }
 
@@ -28,7 +30,7 @@ const BufferItemList: FC<BufferItemListProps> = ({
   const [mediaListSearchTerm, setMediaListSearchTerm] = useState("");
   const searchMediaItemsRef = useRef<HTMLInputElement>(null);
   const [filteredMediaList, setFilteredMediaList] =
-    useState<PrismMediaItem[]>(mediaList);
+    useState<BufferType[]>(mediaList);
   const [newTitle, setNewTitle] = useState("");
   const [hasOriginalTitle, setHasOriginalTitle] = useState(false);
 

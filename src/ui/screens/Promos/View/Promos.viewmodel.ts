@@ -9,14 +9,14 @@ import {
 } from "../../../services/media/usePromos";
 
 interface PromosData {
-  promos: PrismMediaItem[];
-  selectedPromo: PrismMediaItem | null;
+  promos: Promo[];
+  selectedPromo: Promo | null;
   isEditModalOpen: boolean;
 }
 interface PromosActions {
-  editPromo: (promo: PrismMediaItem) => void;
-  savePromo: (promo: PrismMediaItem) => void;
-  onRemove: (promo: PrismMediaItem) => void;
+  editPromo: (promo: Promo) => void;
+  savePromo: (promo: Promo) => void;
+  onRemove: (promo: Promo) => void;
   addPromos: () => void;
 }
 
@@ -30,15 +30,13 @@ const usePromosViewModel = (
   const $deletePromo = useDeletePromo();
   const $updatePromo = useUpdatePromo();
 
-  const [savedPromos, setSavedPromos] = useState<PrismMediaItem[]>([]);
+  const [savedPromos, setSavedPromos] = useState<Promo[]>([]);
 
-  const [newPromos, setNewPromos] = useState<PrismMediaItem[]>([]);
+  const [newPromos, setNewPromos] = useState<Promo[]>([]);
 
-  const [promos, setPromos] = useState<PrismMediaItem[]>([]);
+  const [promos, setPromos] = useState<Promo[]>([]);
   const [isEditModalOpen, setEditModalState] = useState(false);
-  const [selectedPromo, setSelectedPromo] = useState<PrismMediaItem | null>(
-    null
-  );
+  const [selectedPromo, setSelectedPromo] = useState<Promo | null>(null);
 
   useEffect(() => {
     if ($getPromos.data) {
@@ -48,7 +46,7 @@ const usePromosViewModel = (
   }, [$getPromos.data]);
 
   useEffect(() => {
-    let currentPromos: PrismMediaItem[] = [];
+    let currentPromos: Promo[] = [];
     currentPromos = [...newPromos, ...savedPromos];
     setPromos(currentPromos);
   }, [newPromos, savedPromos]);
@@ -56,17 +54,25 @@ const usePromosViewModel = (
   const addPromos = async () => {
     const filePaths = await window.electron.openFileDialogHandler();
     if (filePaths.length > 0) {
-      const newPromos = filePaths.map((promoPath: string) => ({
+      const newPromosList: Promo[] = filePaths.map((promoPath: string) => ({
         mediaItemId: normalizeItem(promoPath),
+        title: "",
         path: promoPath,
-        tags: [],
+        tags: [] as Tag[],
       }));
 
-      setNewPromos((prev) => [...prev, ...newPromos]);
+      for (const promo of newPromosList) {
+        const existingPromo = savedPromos.find(
+          (m) => m.mediaItemId === promo.mediaItemId
+        );
+        if (!existingPromo) {
+          $createPromo.mutate(promo);
+        }
+      }
     }
   };
 
-  const editPromo = (promo: PrismMediaItem) => {
+  const editPromo = (promo: Promo) => {
     if (isEditModalOpen) {
       setEditModalState(false);
       return;
@@ -81,7 +87,7 @@ const usePromosViewModel = (
     setEditModalState(true);
   };
 
-  const savePromo = (promo: PrismMediaItem) => {
+  const savePromo = (promo: Promo) => {
     const deepCopiedPromo = JSON.parse(JSON.stringify(promo));
     const existingPromo = savedPromos.find(
       (m) => m.mediaItemId === deepCopiedPromo.mediaItemId
@@ -104,7 +110,7 @@ const usePromosViewModel = (
     $createPromo.mutate(deepCopiedPromo);
   };
 
-  const onRemove = (item: PrismMediaItem) => {
+  const onRemove = (item: Promo) => {
     setEditModalState(false);
     if (item.mediaItemId === selectedPromo?.mediaItemId) {
       setSelectedPromo(null);

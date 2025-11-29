@@ -15,7 +15,7 @@ export const useCreatePromo = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Promo
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.createPromoHandler(body);
     },
@@ -29,7 +29,7 @@ export const useUpdatePromo = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Promo
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.updatePromoHandler(body);
     },
@@ -43,7 +43,7 @@ export const useDeletePromo = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Promo
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.deletePromoHandler(body);
     },

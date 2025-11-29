@@ -1,19 +1,34 @@
-import { FC, use, useEffect, useRef, useState } from "react";
+import { FC, useEffect, useRef, useState } from "react";
 import styles from "./MediaItemList.module.css";
 import MediaListItem from "./MediaListItem/MediaListItem";
 import MediaEditForm from "../MediaEditForm/MediaEditForm";
 import Modal from "../Modal/Modal";
 
-interface MediaItemListProps {
-  mediaList: PrismMediaItem[];
+type MediaType = Show | Movie;
+
+interface MediaItemListPropsMovie {
+  mediaList: Movie[];
   type: string;
   isEditModalOpen: boolean;
-  selectedItem: PrismMediaItem;
-  onEdit: (item: PrismMediaItem) => void;
-  onSave: (item: PrismMediaItem) => void;
-  onRemove: (item: PrismMediaItem) => void;
+  selectedItem: Movie;
+  onEdit: (item: Movie) => void;
+  onSave: (item: Movie) => void;
+  onRemove: (item: Movie) => void;
   onAddItem: () => void;
 }
+
+interface MediaItemListPropsShow {
+  mediaList: Show[];
+  type: string;
+  isEditModalOpen: boolean;
+  selectedItem: Show;
+  onEdit: (item: Show) => void;
+  onSave: (item: Show) => void;
+  onRemove: (item: Show) => void;
+  onAddItem: () => void;
+}
+
+type MediaItemListProps = MediaItemListPropsMovie | MediaItemListPropsShow;
 
 const MediaItemList: FC<MediaItemListProps> = ({
   mediaList,
@@ -27,8 +42,9 @@ const MediaItemList: FC<MediaItemListProps> = ({
 }) => {
   const [mediaListSearchTerm, setMediaListSearchTerm] = useState("");
   const searchMediaItemsRef = useRef<HTMLInputElement>(null);
-  const [filteredMediaList, setFilteredMediaList] =
-    useState<PrismMediaItem[]>(mediaList);
+  const [filteredMediaList, setFilteredMediaList] = useState<MediaType[]>(
+    mediaList as MediaType[]
+  );
   const [newTitle, setNewTitle] = useState("");
   const [hasOriginalTitle, setHasOriginalTitle] = useState(false);
 
@@ -92,11 +108,11 @@ const MediaItemList: FC<MediaItemListProps> = ({
         {filteredMediaList.map((item) => (
           <MediaListItem
             key={item.mediaItemId}
-            item={item}
+            item={item as any}
             setNewTitle={setNewTitle}
-            onEdit={onEdit}
-            onSave={onSave}
-            onRemove={onRemove}
+            onEdit={onEdit as any}
+            onSave={onSave as any}
+            onRemove={onRemove as any}
           />
         ))}
         <Modal
@@ -108,12 +124,12 @@ const MediaItemList: FC<MediaItemListProps> = ({
           }}
         >
           <MediaEditForm
-            item={selectedItem}
+            item={selectedItem as any}
             itemType={type}
             incomingTitle={selectedItem.title ? selectedItem.title : newTitle}
             hasOriginalTitle={hasOriginalTitle}
-            onSave={onSave}
-            onCancel={onEdit}
+            onSave={onSave as any}
+            onCancel={onEdit as any}
           />
         </Modal>
       </div>

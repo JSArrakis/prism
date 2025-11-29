@@ -3,10 +3,10 @@ import styles from "./Episode.module.css";
 import { getFileName } from "../../../common/helpers";
 
 interface EpisodeProps {
-  episode: PrismEpisodeItem;
-  onEdit: (item: PrismEpisodeItem) => void;
-  onRemoveEpisode: (item: PrismEpisodeItem) => void;
-  onUpdateSequence: (item: PrismEpisodeItem, sequence: number | null) => void;
+  episode: Episode;
+  onEdit: (item: Episode) => void;
+  onRemoveEpisode: (item: Episode) => void;
+  onUpdateSequence: (item: Episode, sequence: number | null) => void;
 }
 
 const Episode: FC<EpisodeProps> = ({

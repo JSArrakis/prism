@@ -9,14 +9,14 @@ import {
 } from "../../../services/media";
 
 interface MoviesData {
-  movies: PrismMediaItem[];
-  selectedMovie: PrismMediaItem | null;
+  movies: Movie[];
+  selectedMovie: Movie | null;
   isEditModalOpen: boolean;
 }
 interface MoviesActions {
-  editMovie: (movie: PrismMediaItem) => void;
-  saveMovie: (movie: PrismMediaItem) => void;
-  onRemove: (movie: PrismMediaItem) => void;
+  editMovie: (movie: Movie) => void;
+  saveMovie: (movie: Movie) => void;
+  onRemove: (movie: Movie) => void;
   addMovies: () => void;
 }
 
@@ -30,13 +30,13 @@ const useMoviesViewModel = (
   const $deleteMovie = useDeleteMovie();
   const $updateMovie = useUpdateMovie();
 
-  const [savedMovies, setSavedMovies] = useState<PrismMediaItem[]>([]);
+  const [savedMovies, setSavedMovies] = useState<Movie[]>([]);
 
-  const [newMovies, setNewMovies] = useState<PrismMediaItem[]>([]);
+  const [newMovies, setNewMovies] = useState<Movie[]>([]);
 
-  const [movies, setMovies] = useState<PrismMediaItem[]>([]);
+  const [movies, setMovies] = useState<Movie[]>([]);
   const [isEditModalOpen, setEditModalState] = useState(false);
-  const [selectedMovie, setSelectedMovie] = useState<PrismMediaItem | null>(
+  const [selectedMovie, setSelectedMovie] = useState<Movie | null>(
     null
   );
 
@@ -62,7 +62,7 @@ const useMoviesViewModel = (
   }, [$getMovies.data]);
 
   useEffect(() => {
-    let currentMovies: PrismMediaItem[] = [];
+    let currentMovies: Movie[] = [];
     currentMovies = [...newMovies, ...savedMovies];
     setMovies(currentMovies);
   }, [newMovies, savedMovies]);
@@ -70,17 +70,18 @@ const useMoviesViewModel = (
   const addMovies = async () => {
     const filePaths = await window.electron.openFileDialogHandler();
     if (filePaths.length > 0) {
-      const newMovies = filePaths.map((moviePath: string) => ({
+      const newMoviesList: Movie[] = filePaths.map((moviePath: string) => ({
         mediaItemId: normalizeItem(moviePath),
+        title: "",
         path: moviePath,
-        tags: [],
+        tags: [] as Tag[],
       }));
 
-      setNewMovies((prev) => [...prev, ...newMovies]);
+      setNewMovies((prev) => [...prev, ...newMoviesList]);
     }
   };
 
-  const editMovie = (movie: PrismMediaItem) => {
+  const editMovie = (movie: Movie) => {
     if (isEditModalOpen) {
       setEditModalState(false);
       return;
@@ -95,7 +96,7 @@ const useMoviesViewModel = (
     setEditModalState(true);
   };
 
-  const saveMovie = (movie: PrismMediaItem) => {
+  const saveMovie = (movie: Movie) => {
     const deepCopiedMovie = JSON.parse(JSON.stringify(movie));
     console.log("Saving movie:", deepCopiedMovie);
     const existingMovie = savedMovies.find(
@@ -121,7 +122,7 @@ const useMoviesViewModel = (
     $createMovie.mutate(deepCopiedMovie);
   };
 
-  const onRemove = (item: PrismMediaItem) => {
+  const onRemove = (item: Movie) => {
     setEditModalState(false);
     if (item.mediaItemId === selectedMovie?.mediaItemId) {
       setSelectedMovie(null);

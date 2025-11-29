@@ -1,6 +1,8 @@
 import { app, BrowserWindow } from "electron";
 import { ipcMainHandle, isDev } from "./util.js";
 import { getPreloadPath, getUIPath } from "./pathResolver.js";
+import { connectToDB } from "./db/db.js";
+import { startBackgroundService } from "./services/backgroundService.js";
 import { openFileDialogHandler } from "./handlers/commonHanlders.js";
 import {
   getCollectionsHandler,
@@ -88,7 +90,15 @@ import {
   getMusicGenresHandler,
 } from "./handlers/musicGenreHandlers.js";
 
-app.on("ready", () => {
+app.on("ready", async () => {
+  // Initialize database first
+  try {
+    await connectToDB();
+  } catch (error) {
+    console.error("Failed to connect to database:", error);
+    // Continue anyway to allow app to start
+  }
+
   const mainWindow = new BrowserWindow({
     width: 1024,
     height: 728,
@@ -101,6 +111,9 @@ app.on("ready", () => {
   } else {
     mainWindow.loadFile(getUIPath());
   }
+
+  // Start background service
+  startBackgroundService();
 
   // Menu.setApplicationMenu(null);
   ipcMainHandle("openFileDialog", async () => {
@@ -130,49 +143,49 @@ app.on("ready", () => {
   ipcMainHandle("getMovies", async () => {
     return await getMoviesHandler();
   });
-  ipcMainHandle("createMovie", async (_event: any, movie: PrismMediaItem) => {
+  ipcMainHandle("createMovie", async (_event: any, movie: Movie) => {
     return await createMovieHandler(movie);
   });
-  ipcMainHandle("deleteMovie", async (_event: any, movie: PrismMediaItem) => {
+  ipcMainHandle("deleteMovie", async (_event: any, movie: Movie) => {
     return await deleteMovieHandler(movie);
   });
-  ipcMainHandle("updateMovie", async (_event: any, movie: PrismMediaItem) => {
+  ipcMainHandle("updateMovie", async (_event: any, movie: Movie) => {
     return await updateMovieHandler(movie);
   });
   ipcMainHandle("getShows", async () => {
     return await getShowsHandler();
   });
-  ipcMainHandle("createShow", async (_event: any, show: PrismMediaItem) => {
+  ipcMainHandle("createShow", async (_event: any, show: Show) => {
     return await createShowHandler(show);
   });
-  ipcMainHandle("deleteShow", async (_event: any, show: PrismMediaItem) => {
+  ipcMainHandle("deleteShow", async (_event: any, show: Show) => {
     return await deleteShowHandler(show);
   });
-  ipcMainHandle("updateShow", async (_event: any, show: PrismMediaItem) => {
+  ipcMainHandle("updateShow", async (_event: any, show: Show) => {
     return await updateShowHandler(show);
   });
   ipcMainHandle("getShorts", async () => {
     return await getShortsHandler();
   });
-  ipcMainHandle("createShort", async (_event: any, short: PrismMediaItem) => {
+  ipcMainHandle("createShort", async (_event: any, short: Short) => {
     return await createShortHandler(short);
   });
-  ipcMainHandle("deleteShort", async (_event: any, short: PrismMediaItem) => {
+  ipcMainHandle("deleteShort", async (_event: any, short: Short) => {
     return await deleteShortHandler(short);
   });
-  ipcMainHandle("updateShort", async (_event: any, short: PrismMediaItem) => {
+  ipcMainHandle("updateShort", async (_event: any, short: Short) => {
     return await updateShortHandler(short);
   });
   ipcMainHandle("getMusic", async () => {
     return await getMusicHandler();
   });
-  ipcMainHandle("createMusic", async (_event: any, music: PrismMediaItem) => {
+  ipcMainHandle("createMusic", async (_event: any, music: Music) => {
     return await createMusicHandler(music);
   });
-  ipcMainHandle("deleteMusic", async (_event: any, music: PrismMediaItem) => {
+  ipcMainHandle("deleteMusic", async (_event: any, music: Music) => {
     return await deleteMusicHandler(music);
   });
-  ipcMainHandle("updateMusic", async (_event: any, music: PrismMediaItem) => {
+  ipcMainHandle("updateMusic", async (_event: any, music: Music) => {
     return await updateMusicHandler(music);
   });
   ipcMainHandle("getCommercials", async () => {
@@ -180,44 +193,44 @@ app.on("ready", () => {
   });
   ipcMainHandle(
     "createCommercial",
-    async (_event: any, commercial: PrismMediaItem) => {
+    async (_event: any, commercial: Commercial) => {
       return await createCommercialHandler(commercial);
     }
   );
   ipcMainHandle(
     "deleteCommercial",
-    async (_event: any, commercial: PrismMediaItem) => {
+    async (_event: any, commercial: Commercial) => {
       return await deleteCommercialHandler(commercial);
     }
   );
   ipcMainHandle(
     "updateCommercial",
-    async (_event: any, commercial: PrismMediaItem) => {
+    async (_event: any, commercial: Commercial) => {
       return await updateCommercialHandler(commercial);
     }
   );
   ipcMainHandle("getPromos", async () => {
     return await getPromosHandler();
   });
-  ipcMainHandle("createPromo", async (_event: any, promo: PrismMediaItem) => {
+  ipcMainHandle("createPromo", async (_event: any, promo: Promo) => {
     return await createPromoHandler(promo);
   });
-  ipcMainHandle("deletePromo", async (_event: any, promo: PrismMediaItem) => {
+  ipcMainHandle("deletePromo", async (_event: any, promo: Promo) => {
     return await deletePromoHandler(promo);
   });
-  ipcMainHandle("updatePromo", async (_event: any, promo: PrismMediaItem) => {
+  ipcMainHandle("updatePromo", async (_event: any, promo: Promo) => {
     return await updatePromoHandler(promo);
   });
   ipcMainHandle("getBumpers", async () => {
     return await getBumpersHandler();
   });
-  ipcMainHandle("createBumper", async (_event: any, bumper: PrismMediaItem) => {
+  ipcMainHandle("createBumper", async (_event: any, bumper: Bumper) => {
     return await createBumperHandler(bumper);
   });
-  ipcMainHandle("deleteBumper", async (_event: any, bumper: PrismMediaItem) => {
+  ipcMainHandle("deleteBumper", async (_event: any, bumper: Bumper) => {
     return await deleteBumperHandler(bumper);
   });
-  ipcMainHandle("updateBumper", async (_event: any, bumper: PrismMediaItem) => {
+  ipcMainHandle("updateBumper", async (_event: any, bumper: Bumper) => {
     return await updateBumperHandler(bumper);
   });
   ipcMainHandle("getAestheticTags", async () => {

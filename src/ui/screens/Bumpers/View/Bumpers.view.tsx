@@ -8,17 +8,13 @@ interface BumpersViewProps {
 }
 
 const BumpersView: FC<BumpersViewProps> = ({ viewModel }) => {
-  const selectedBumper: PrismMediaItem = viewModel.selectedBumper
+  const selectedBumper: Bumper = viewModel.selectedBumper
     ? viewModel.selectedBumper
     : {
         mediaItemId: "",
         title: "",
-        alias: "",
-        imdb: "",
+        path: "",
         tags: [],
-        blocks: [],
-        episodeCount: 0,
-        episodes: [],
       };
   return (
     <div className={styles.screen}>

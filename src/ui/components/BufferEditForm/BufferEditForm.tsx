@@ -12,13 +12,15 @@ import { useGetAllSpecialtyTags } from "../../services/tags/useSpecialtyTags";
 import { useGetAllAgeGroups } from "../../services/tags/useAgeGroups";
 import { useGetAllHolidays } from "../../services/tags/useHolidays";
 
+type BufferType = Short | Commercial | Promo | Bumper;
+
 interface BufferEditFormProps {
-  item: PrismMediaItem;
+  item: BufferType;
   itemType: string;
   incomingTitle: string;
   hasOriginalTitle: boolean;
-  onSave: (item: PrismMediaItem) => void;
-  onCancel: (item: PrismMediaItem) => void;
+  onSave: (item: BufferType) => void;
+  onCancel: (item: BufferType) => void;
 }
 
 const BufferEditForm: FC<BufferEditFormProps> = ({
@@ -118,7 +120,10 @@ const BufferEditForm: FC<BufferEditFormProps> = ({
 
   const [currentSelectedCategory, setCurrentSelectedCategory] =
     useState<string>(TAG_CATEGORIES.ALL);
-  const [tagChipList, setTagChipList] = useState<string[]>(item.tags);
+  const [tagChipList, setTagChipList] = useState<string[]>(
+    (item.tags as Tag[]).map((t) => t.name)
+  );
+  const [tagObjectList, setTagObjectList] = useState<Tag[]>(item.tags as Tag[]);
   const [selectedTagList, setSelectedTagList] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>(
     TAG_CATEGORIES.ALL
@@ -210,16 +215,32 @@ const BufferEditForm: FC<BufferEditFormProps> = ({
   // ============== Tag Controls ===============
 
   const handleAddChip = () => {
-    const selectedTag = tagListRef.current?.value;
+    const selectedTagId = tagListRef.current?.value;
+    const selectedTagName =
+      tagListRef.current?.options[tagListRef.current.selectedIndex]?.text;
 
-    if (selectedTag && !tagChipList.includes(selectedTag)) {
-      setTagChipList([...tagChipList, selectedTag]);
+    if (
+      selectedTagId &&
+      selectedTagName &&
+      !tagChipList.includes(selectedTagName)
+    ) {
+      const tagObject = allTags.find((tag) => tag.tagId === selectedTagId);
+      if (tagObject && !tagObjectList.some((t) => t.tagId === selectedTagId)) {
+        setTagChipList([...tagChipList, selectedTagName]);
+        setTagObjectList([...tagObjectList, tagObject]);
+      }
     }
     setTagListSearchTerm("");
   };
 
-  const handleRemoveChip = (chip: string) => {
-    setTagChipList(tagChipList.filter((item) => item !== chip));
+  const handleRemoveChip = (chipName: string) => {
+    const index = tagChipList.indexOf(chipName);
+    if (index > -1) {
+      const newChipList = tagChipList.filter((item) => item !== chipName);
+      const newObjectList = tagObjectList.filter((_, i) => i !== index);
+      setTagChipList(newChipList);
+      setTagObjectList(newObjectList);
+    }
   };
 
   // +++++++++++++++++++++++++++++++++++++++++++
@@ -227,21 +248,13 @@ const BufferEditForm: FC<BufferEditFormProps> = ({
   // +++++++++++++++++++++++++++++++++++++++++++
 
   const [displayEpisodes, setDisplayEpisodes] = useState(false);
-  const [savedEpisodes, setSavedEpisodes] = useState<PrismEpisodeItem[]>([]);
-  const [newEpisodes, setNewEpisodes] = useState<PrismEpisodeItem[]>([]);
-  const [episodeList, setEpisodeList] = useState<PrismEpisodeItem[]>([]);
-  const [selectedEpisode, setSelectedEpisode] =
-    useState<PrismEpisodeItem | null>(null);
+  const [savedEpisodes, setSavedEpisodes] = useState<Episode[]>([]);
+  const [newEpisodes, setNewEpisodes] = useState<Episode[]>([]);
+  const [episodeList, setEpisodeList] = useState<Episode[]>([]);
   const [showEditEpisodeModal, setShowEditEpisodeModal] = useState(false);
 
   useEffect(() => {
-    if (item.episodes) {
-      setSavedEpisodes(item.episodes);
-    }
-  }, [item.episodes]);
-
-  useEffect(() => {
-    let currentEpisodes: PrismEpisodeItem[] = [];
+    let currentEpisodes: Episode[] = [];
     const sequencedEpisodes = savedEpisodes.filter(
       (episode) => episode.episodeNumber !== undefined
     );
@@ -253,9 +266,7 @@ const BufferEditForm: FC<BufferEditFormProps> = ({
   }, [newEpisodes, savedEpisodes]);
 
   const [episodeSearchTerm, setEpisodeSearchTerm] = useState("");
-  const [filteredEpisodeList, setFilteredEpisodeList] = useState<
-    PrismEpisodeItem[]
-  >([]);
+  const [filteredEpisodeList, setFilteredEpisodeList] = useState<Episode[]>([]);
   const [episodeSearchCategory, setEpisodeSearchCategory] = useState<string>(
     EPISODE_SEARCH_CATEGORIES.PATH
   );
@@ -281,7 +292,7 @@ const BufferEditForm: FC<BufferEditFormProps> = ({
             return item.title?.toLowerCase().includes(searchTerm);
           case EPISODE_SEARCH_CATEGORIES.TAGS:
             return item.tags.some((tag) =>
-              tag.toLowerCase().includes(searchTerm)
+              tag.name.toLowerCase().includes(searchTerm)
             );
           case EPISODE_SEARCH_CATEGORIES.SEASON:
             return item.season?.toString().includes(searchTerm);
@@ -299,19 +310,16 @@ const BufferEditForm: FC<BufferEditFormProps> = ({
 
   const searchEpisodesRef = useRef<HTMLInputElement>(null);
 
-  const onRemoveEpisode = (item: PrismEpisodeItem) => {
-    const newEpisodeList: PrismEpisodeItem[] = episodeList.filter(
+  const onRemoveEpisode = (item: Episode) => {
+    const newEpisodeList: Episode[] = episodeList.filter(
       (ep) => ep.mediaItemId !== item.mediaItemId
     );
 
     setEpisodeList(newEpisodeList);
   };
 
-  const onUpdateEpisodeSequence = (
-    item: PrismEpisodeItem,
-    sequence: number | null
-  ) => {
-    const newEpisodeList: PrismEpisodeItem[] = episodeList.map((originalItem) =>
+  const onUpdateEpisodeSequence = (item: Episode, sequence: number | null) => {
+    const newEpisodeList: Episode[] = episodeList.map((originalItem) =>
       originalItem.mediaItemId === item.mediaItemId
         ? { ...originalItem, episodeNumber: sequence ?? undefined }
         : originalItem
@@ -321,30 +329,21 @@ const BufferEditForm: FC<BufferEditFormProps> = ({
   };
 
   const onAddEpisode = async () => {
-    const filePaths = await window.electron.openFileDialogHandler();
-    if (filePaths.length > 0) {
-      const newEpisodes = filePaths.map((episodePath: string) => ({
-        mediaItemId: normalizeItem(episodePath),
-        title: "",
-        path: episodePath,
-        tags: [],
-      }));
-
-      setNewEpisodes((prev) => [...prev, ...newEpisodes]);
-    }
+    // BufferType (Short, Commercial, Promo, Bumper) don't have episodes
+    // This function is not used for buffer types
   };
 
-  const onEditEpisode = (item: PrismEpisodeItem) => {
-    setSelectedEpisode(item);
+  const onEditEpisode = (item: Episode) => {
+    // setSelectedEpisode(item);
     setShowEditEpisodeModal(true);
   };
 
   const closeEditEpisode = () => {
     setShowEditEpisodeModal(false);
-    setSelectedEpisode(null);
+    // setSelectedEpisode(null);
   };
 
-  const onUpdateEpisode = (item: PrismEpisodeItem) => {
+  const onUpdateEpisode = (item: Episode) => {
     console.log("ON UPDATE EPISODE", item);
     // Remove incoming episode from episdodeList
     const updatedEpisodeList = episodeList.filter(
@@ -372,7 +371,7 @@ const BufferEditForm: FC<BufferEditFormProps> = ({
     setEpisodeList(finalEpisodes);
     // Close edit episode modal
     setShowEditEpisodeModal(false);
-    setSelectedEpisode(null);
+    // setSelectedEpisode(null);
   };
 
   // +++++++++++++++++++++++++++++++++++++++++++
@@ -384,9 +383,7 @@ const BufferEditForm: FC<BufferEditFormProps> = ({
   const curationListRef = useRef<HTMLDivElement>(null);
 
   const handleSectionToggle = () => {
-    if (item.episodes) {
-      setDisplayEpisodes(!displayEpisodes);
-    }
+    setDisplayEpisodes(!displayEpisodes);
   };
 
   const handleSave = () => {
@@ -438,17 +435,16 @@ const BufferEditForm: FC<BufferEditFormProps> = ({
       return;
     }
 
-    const newTags = tagChipList.length > 0 ? tagChipList : ["Default"];
+    const newTags =
+      tagObjectList.length > 0
+        ? tagObjectList
+        : [{ tagId: "", name: "Default", type: "Aesthetic" } as Tag];
 
-    let updatedItem: PrismMediaItem = {
+    let updatedItem: BufferType = {
       ...item,
       title,
       tags: newTags,
-    };
-
-    if (item.episodes) {
-      updatedItem.episodes = episodeList;
-    }
+    } as BufferType;
 
     onSave(updatedItem);
   };
@@ -502,9 +498,7 @@ const BufferEditForm: FC<BufferEditFormProps> = ({
       <div className={styles.bottomContainer}>
         <div className={styles.tagListHeader}>
           <div
-            className={
-              item.episodes ? styles.toggleButton : styles.disabledButton
-            }
+            className={styles.toggleButton}
             onClick={() => handleSectionToggle()}
           >
             TAGS

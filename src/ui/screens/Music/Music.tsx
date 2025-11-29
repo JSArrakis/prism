@@ -1,9 +1,9 @@
 import useRootStack from "../../navigation/useRootStack";
-import MusicView, { useMusicViewModel } from './View';
+import MusicView, { useMusicVideosViewModel } from './View';
 
 function Music() {
   const navigate = useRootStack();
-  const viewModel = useMusicViewModel(navigate);
+  const viewModel = useMusicVideosViewModel(navigate);
   return <MusicView viewModel={viewModel} />;
 }
 

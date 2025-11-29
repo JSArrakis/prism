@@ -15,7 +15,7 @@ export const useCreateMovie = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Movie
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.createMovieHandler(body);
     },
@@ -29,7 +29,7 @@ export const useDeleteMovie = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Movie
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.deleteMovieHandler(body);
     },
@@ -44,7 +44,7 @@ export const useUpdateMovie = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Movie
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.updateMovieHandler(body);
     },

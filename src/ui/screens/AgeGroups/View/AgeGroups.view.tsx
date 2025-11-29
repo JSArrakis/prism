@@ -9,7 +9,6 @@ interface AgeGroupsViewProps {
 }
 
 const AgeGroupsView: FC<AgeGroupsViewProps> = ({ viewModel }) => {
-
   return (
     <div className={styles.screen}>
       <div className={styles.screenTitle}>Age Groups</div>
@@ -23,7 +22,12 @@ const AgeGroupsView: FC<AgeGroupsViewProps> = ({ viewModel }) => {
               onRemove={viewModel.onRemove}
               onAddItem={viewModel.addAgeGroup}
               onEdit={() => {}}
-              selectedItem={{ tagId: "", name: "", sequence: 0 }}
+              selectedItem={{
+                tagId: "",
+                name: "",
+                type: "AgeGroup",
+                sequence: 0,
+              }}
             />
           </div>
         </div>

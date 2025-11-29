@@ -8,17 +8,13 @@ interface CommercialsViewProps {
 }
 
 const CommercialsView: FC<CommercialsViewProps> = ({ viewModel }) => {
-  const selectedCommercial: PrismMediaItem = viewModel.selectedCommercial
+  const selectedCommercial: Commercial = viewModel.selectedCommercial
     ? viewModel.selectedCommercial
     : {
         mediaItemId: "",
         title: "",
-        alias: "",
-        imdb: "",
+        path: "",
         tags: [],
-        blocks: [],
-        episodeCount: 0,
-        episodes: [],
       };
   return (
     <div className={styles.screen}>

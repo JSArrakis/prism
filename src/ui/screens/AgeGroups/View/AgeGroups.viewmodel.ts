@@ -101,6 +101,8 @@ const useAgeGroupsViewModel = (
     const tempAgeGroup: Tag = {
       tagId: uuidv4(),
       name: "",
+      type: "AgeGroup",
+      sequence: 0,
     };
     setNewAgeGroup(tempAgeGroup);
   };

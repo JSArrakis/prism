@@ -44,6 +44,7 @@ const useGenresViewModel = (
     const tag: Tag = {
       tagId: item.replace(/[^a-zA-Z0-9]/g, "").toLowerCase(),
       name: item,
+      type: "Genre",
     };
     $useCreateGenreTag.mutate(tag);
     setItem("");

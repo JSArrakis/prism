@@ -15,7 +15,7 @@ export const useCreateShow = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Show
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.createShowHandler(body);
     },
@@ -29,7 +29,7 @@ export const useUpdateShow = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Show
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.updateShowHandler(body);
     },
@@ -43,7 +43,7 @@ export const useDeleteShow = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Show
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.deleteShowHandler(body);
     },

@@ -13,6 +13,7 @@ const HolidaysView: FC<HolidaysViewProps> = ({ viewModel }) => {
     : {
         tagId: "",
         name: "",
+        type: "Holiday" as const,
       };
 
   return (

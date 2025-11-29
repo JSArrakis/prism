@@ -15,7 +15,7 @@ export const useCreateShort = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Short
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.createShortHandler(body);
     },
@@ -29,7 +29,7 @@ export const useUpdateShort = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Short
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.updateShortHandler(body);
     },
@@ -43,7 +43,7 @@ export const useDeleteShort = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Short
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.deleteShortHandler(body);
     },

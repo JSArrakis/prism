@@ -46,6 +46,7 @@ const useMusicGenresViewModel = (
     const tag: Tag = {
       tagId: item.replace(/[^a-zA-Z0-9]/g, "").toLowerCase(),
       name: item,
+      type: "MusicGenre",
     };
     console.log("TAG", tag);
     $useCreateMusicGenre.mutate(tag);

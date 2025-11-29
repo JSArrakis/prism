@@ -9,14 +9,14 @@ import {
 } from "../../../services/media/useShorts";
 
 interface ShortsData {
-  shorts: PrismMediaItem[];
-  selectedShort: PrismMediaItem | null;
+  shorts: Short[];
+  selectedShort: Short | null;
   isEditModalOpen: boolean;
 }
 interface ShortsActions {
-  editShort: (short: PrismMediaItem) => void;
-  saveShort: (short: PrismMediaItem) => void;
-  onRemove: (short: PrismMediaItem) => void;
+  editShort: (short: Short) => void;
+  saveShort: (short: Short) => void;
+  onRemove: (short: Short) => void;
   addShorts: () => void;
 }
 
@@ -30,15 +30,13 @@ const useShortsViewModel = (
   const $deleteShort = useDeleteShort();
   const $updateShort = useUpdateShort();
 
-  const [savedShorts, setSavedShorts] = useState<PrismMediaItem[]>([]);
+  const [savedShorts, setSavedShorts] = useState<Short[]>([]);
 
-  const [newShorts, setNewShorts] = useState<PrismMediaItem[]>([]);
+  const [newShorts, setNewShorts] = useState<Short[]>([]);
 
-  const [shorts, setShorts] = useState<PrismMediaItem[]>([]);
+  const [shorts, setShorts] = useState<Short[]>([]);
   const [isEditModalOpen, setEditModalState] = useState(false);
-  const [selectedShort, setSelectedShort] = useState<PrismMediaItem | null>(
-    null
-  );
+  const [selectedShort, setSelectedShort] = useState<Short | null>(null);
 
   useEffect(() => {
     if ($getShorts.data) {
@@ -47,7 +45,7 @@ const useShortsViewModel = (
   }, [$getShorts.data]);
 
   useEffect(() => {
-    let currentShorts: PrismMediaItem[] = [];
+    let currentShorts: Short[] = [];
     currentShorts = [...newShorts, ...savedShorts];
     setShorts(currentShorts);
   }, [newShorts, savedShorts]);
@@ -55,17 +53,25 @@ const useShortsViewModel = (
   const addShorts = async () => {
     const filePaths = await window.electron.openFileDialogHandler();
     if (filePaths.length > 0) {
-      const newShorts = filePaths.map((shortPath: string) => ({
+      const newShortsList: Short[] = filePaths.map((shortPath: string) => ({
         mediaItemId: normalizeItem(shortPath),
+        title: "",
         path: shortPath,
-        tags: [],
+        tags: [] as Tag[],
       }));
 
-      setNewShorts((prev) => [...prev, ...newShorts]);
+      for (const short of newShortsList) {
+        const existingShort = savedShorts.find(
+          (m) => m.mediaItemId === short.mediaItemId
+        );
+        if (!existingShort) {
+          $createShort.mutate(short);
+        }
+      }
     }
   };
 
-  const editShort = (short: PrismMediaItem) => {
+  const editShort = (short: Short) => {
     if (isEditModalOpen) {
       setEditModalState(false);
       return;
@@ -80,7 +86,7 @@ const useShortsViewModel = (
     setEditModalState(true);
   };
 
-  const saveShort = (short: PrismMediaItem) => {
+  const saveShort = (short: Short) => {
     const deepCopiedShort = JSON.parse(JSON.stringify(short));
     const existingShort = savedShorts.find(
       (m) => m.mediaItemId === deepCopiedShort.mediaItemId
@@ -103,7 +109,7 @@ const useShortsViewModel = (
     $createShort.mutate(deepCopiedShort);
   };
 
-  const onRemove = (item: PrismMediaItem) => {
+  const onRemove = (item: Short) => {
     setEditModalState(false);
     if (item.mediaItemId === selectedShort?.mediaItemId) {
       setSelectedShort(null);

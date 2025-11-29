@@ -8,17 +8,13 @@ interface PromosViewProps {
 }
 
 const PromosView: FC<PromosViewProps> = ({ viewModel }) => {
-  const selectedPromo: PrismMediaItem = viewModel.selectedPromo
+  const selectedPromo: Promo = viewModel.selectedPromo
     ? viewModel.selectedPromo
     : {
         mediaItemId: "",
         title: "",
-        alias: "",
-        imdb: "",
+        path: "",
         tags: [],
-        blocks: [],
-        episodeCount: 0,
-        episodes: [],
       };
   return (
     <div className={styles.screen}>

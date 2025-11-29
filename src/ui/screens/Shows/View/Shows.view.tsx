@@ -8,16 +8,13 @@ interface ShowsViewProps {
 }
 
 const ShowsView: FC<ShowsViewProps> = ({ viewModel }) => {
-  const selectedShow: PrismMediaItem = viewModel.selectedShow
+  const selectedShow: Show = viewModel.selectedShow
     ? viewModel.selectedShow
     : {
         mediaItemId: "",
         title: "",
-        alias: "",
-        imdb: "",
-        tags: [],
-        blocks: [],
         episodeCount: 0,
+        tags: [],
         episodes: [],
       };
   return (
@@ -33,7 +30,7 @@ const ShowsView: FC<ShowsViewProps> = ({ viewModel }) => {
               selectedItem={selectedShow}
               onEdit={viewModel.editShow}
               onSave={viewModel.saveShow}
-              onRemove={viewModel.onRemove}  
+              onRemove={viewModel.onRemove}
               onAddItem={viewModel.addShow}
             />
           </div>

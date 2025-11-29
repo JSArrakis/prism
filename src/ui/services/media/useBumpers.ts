@@ -15,7 +15,7 @@ export const useCreateBumper = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Bumper
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.createBumperHandler(body);
     },
@@ -29,7 +29,7 @@ export const useUpdateBumper = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Bumper
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.updateBumperHandler(body);
     },
@@ -43,7 +43,7 @@ export const useDeleteBumper = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Bumper
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.deleteBumperHandler(body);
     },

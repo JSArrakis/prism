@@ -15,7 +15,7 @@ export const useCreateMusicVideo = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Music
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.createMusicHandler(body);
     },
@@ -29,7 +29,7 @@ export const useUpdateMusicVideo = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Music
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.updateMusicHandler(body);
     },
@@ -43,7 +43,7 @@ export const useDeleteMusicVideo = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Music
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.deleteMusicHandler(body);
     },

@@ -44,6 +44,7 @@ const useErasViewModel = (
     const tag: Tag = {
       tagId: item.replace(/[^a-zA-Z0-9]/g, "").toLowerCase(),
       name: item,
+      type: "Era",
     };
     $useCreateEraTag.mutate(tag);
     setItem("");

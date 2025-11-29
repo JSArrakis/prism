@@ -109,6 +109,7 @@ const useHolidaysViewModel = (
     const tempHoliday: Tag = {
       tagId: uuidv4(),
       name: "",
+      type: "Holiday",
     };
     setNewHoliday(tempHoliday);
   };

@@ -2,13 +2,15 @@ import { FC, useEffect, useState } from "react";
 import styles from "./BufferItem.module.css";
 import { DEFAULT_TAG } from "../../../common/constants";
 
+type BufferType = Short | Commercial | Promo | Bumper;
+
 interface BufferIemProps {
-  item: PrismMediaItem;
+  item: BufferType;
   type: string;
   setNewTitle: (title: string) => void;
-  onEdit: (item: PrismMediaItem) => void;
-  onSave: (item: PrismMediaItem) => void;
-  onRemove: (item: PrismMediaItem) => void;
+  onEdit: (item: BufferType) => void;
+  onSave: (item: BufferType) => void;
+  onRemove: (item: BufferType) => void;
 }
 
 const BufferItem: FC<BufferIemProps> = ({
@@ -50,8 +52,10 @@ const BufferItem: FC<BufferIemProps> = ({
 
     console.log("Saving title:", title);
 
-    const tags: string[] = [DEFAULT_TAG];
-    onSave({ ...item, title, tags });
+    const tags: Tag[] = [
+      { tagId: "", name: DEFAULT_TAG, type: "Aesthetic" } as Tag,
+    ];
+    onSave({ ...item, title, tags } as BufferType);
   };
 
   const handleUndo = () => {

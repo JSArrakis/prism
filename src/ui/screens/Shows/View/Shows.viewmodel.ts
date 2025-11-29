@@ -9,14 +9,14 @@ import {
 import { v4 as uuidv4 } from "uuid";
 
 interface ShowsData {
-  shows: PrismMediaItem[];
-  selectedShow: PrismMediaItem | null;
+  shows: Show[];
+  selectedShow: Show | null;
   isEditModalOpen: boolean;
 }
 interface ShowsActions {
-  editShow: (movie: PrismMediaItem) => void;
-  saveShow: (movie: PrismMediaItem) => void;
-  onRemove: (movie: PrismMediaItem) => void;
+  editShow: (show: Show) => void;
+  saveShow: (show: Show) => void;
+  onRemove: (show: Show) => void;
   addShow: () => void;
 }
 
@@ -31,10 +31,10 @@ const useShowsViewModel = (
   const $updateShow = useUpdateShow();
 
   const [isEditModalOpen, setEditModalState] = useState(false);
-  const [savedShows, setSavedShows] = useState<PrismMediaItem[]>([]);
-  const [newShow, setNewShow] = useState<PrismMediaItem | null>(null);
-  const [shows, setShows] = useState<PrismMediaItem[]>([]);
-  const [selectedShow, setSelectedShow] = useState<PrismMediaItem | null>(null);
+  const [savedShows, setSavedShows] = useState<Show[]>([]);
+  const [newShow, setNewShow] = useState<Show | null>(null);
+  const [shows, setShows] = useState<Show[]>([]);
+  const [selectedShow, setSelectedShow] = useState<Show | null>(null);
 
   useEffect(() => {
     if ($getShows.data) {
@@ -44,12 +44,12 @@ const useShowsViewModel = (
   }, [$getShows.data]);
 
   useEffect(() => {
-    let currentShows: PrismMediaItem[] = [];
+    let currentShows: Show[] = [];
     currentShows = newShow ? [newShow, ...savedShows] : [...savedShows];
     setShows(currentShows);
   }, [newShow, savedShows]);
 
-  const editShow = (show: PrismMediaItem) => {
+  const editShow = (show: Show) => {
     if (isEditModalOpen) {
       setSelectedShow(null);
       setEditModalState(false);
@@ -67,7 +67,7 @@ const useShowsViewModel = (
     setEditModalState(true);
   };
 
-  const saveShow = (show: PrismMediaItem) => {
+  const saveShow = (show: Show) => {
     if (show.mediaItemId === newShow?.mediaItemId) {
       if (!show.title) {
         console.error("Show title is required");
@@ -87,7 +87,7 @@ const useShowsViewModel = (
     setEditModalState(false);
   };
 
-  const onRemove = (show: PrismMediaItem) => {
+  const onRemove = (show: Show) => {
     if (show.mediaItemId === newShow?.mediaItemId) {
       setNewShow(null);
       setEditModalState(false);
@@ -101,11 +101,12 @@ const useShowsViewModel = (
     if (newShow) {
       return;
     }
-    const tempShow: PrismMediaItem = {
+    const tempShow: Show = {
       mediaItemId: uuidv4(),
       title: "",
-      episodes: [],
+      episodeCount: 0,
       tags: [],
+      episodes: [],
     };
     setNewShow(tempShow);
   };

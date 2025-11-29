@@ -8,17 +8,13 @@ interface MusicVideosViewProps {
 }
 
 const MusicVideosView: FC<MusicVideosViewProps> = ({ viewModel }) => {
-  const selectedMusicVideo: PrismMediaItem = viewModel.selectedMusicVideo
+  const selectedMusicVideo: Music = viewModel.selectedMusicVideo
     ? viewModel.selectedMusicVideo
     : {
         mediaItemId: "",
         title: "",
-        alias: "",
-        imdb: "",
+        path: "",
         tags: [],
-        blocks: [],
-        episodeCount: 0,
-        episodes: [],
       };
   return (
     <div className={styles.screen}>

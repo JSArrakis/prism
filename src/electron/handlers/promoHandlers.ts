@@ -1,158 +1,29 @@
-import http from "http";
+import * as promoController from "../controllers/promoController.js";
 
-export async function getPromosHandler(): Promise<PrismMediaItem[]> {
-  return new Promise((resolve, reject) => {
-    const options = {
-      hostname: "localhost",
-      port: 3001,
-      path: "/api/admin/v1/get-all-promos",
-      method: "GET",
-    };
-
-    const req = http.request(options, (res) => {
-      let data = "";
-
-      res.on("data", (chunk) => {
-        data += chunk;
-      });
-
-      res.on("end", () => {
-        try {
-          const shorts: PrismMediaItem[] = JSON.parse(data);
-          resolve(shorts);
-        } catch (error) {
-          reject(error);
-        }
-      });
-    });
-
-    req.on("error", (error) => {
-      reject(error);
-    });
-
-    req.end();
-  });
+export async function getPromosHandler(): Promise<Promo[]> {
+  console.log("[promoHandler] IPC: getPromos");
+  return promoController.getAllPromos();
 }
 
 export async function createPromoHandler(
-  promo: PrismMediaItem
+  promo: Promo
 ): Promise<{ message: string; status: number }> {
-  return new Promise((resolve, reject) => {
-    const data = JSON.stringify(promo);
-
-    const options = {
-      hostname: "localhost",
-      port: 3001,
-      path: "/api/admin/v1/create-promo",
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Content-Length": data.length,
-      },
-    };
-
-    const req = http.request(options, (res) => {
-      let responseData = "";
-
-      res.on("data", (chunk) => {
-        responseData += chunk;
-      });
-
-      res.on("end", () => {
-        try {
-          const response = JSON.parse(responseData);
-          resolve({ message: response.message, status: res.statusCode || 200 });
-        } catch (error) {
-          reject(error);
-        }
-      });
-    });
-
-    req.on("error", (error) => {
-      reject(error);
-    });
-
-    req.write(data);
-    req.end();
-  });
+  console.log("[promoHandler] IPC: createPromo -", promo.mediaItemId);
+  // Type-safe call with proper Promo type matching backend repository
+  return promoController.createPromo(promo);
 }
 
 export async function deletePromoHandler(
-  promo: PrismMediaItem
+  promo: Promo
 ): Promise<{ message: string; status: number }> {
-  return new Promise((resolve, reject) => {
-    const mediaItemId = promo.mediaItemId;
-
-    const options = {
-      hostname: "localhost",
-      port: 3001,
-      path: `/api/admin/v1/delete-promo?mediaItemId=${mediaItemId}`,
-      method: "DELETE",
-    };
-
-    const req = http.request(options, (res) => {
-      let responseData = "";
-
-      res.on("data", (chunk) => {
-        responseData += chunk;
-      });
-
-      res.on("end", () => {
-        try {
-          const response = JSON.parse(responseData);
-          resolve({ message: response.message, status: res.statusCode || 200 });
-        } catch (error) {
-          reject(error);
-        }
-      });
-    });
-
-    req.on("error", (error) => {
-      reject(error);
-    });
-
-    req.end();
-  });
+  console.log("[promoHandler] IPC: deletePromo -", promo.mediaItemId);
+  return promoController.deletePromo(promo.mediaItemId);
 }
 
 export async function updatePromoHandler(
-  promo: PrismMediaItem
+  promo: Promo
 ): Promise<{ message: string; status: number }> {
-  return new Promise((resolve, reject) => {
-    const data = JSON.stringify(promo);
-    const options = {
-      hostname: "localhost",
-      port: 3001,
-      path: "/api/admin/v1/update-promo",
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        "Content-Length": data.length,
-      },
-    };
-
-    const req = http.request(options, (res) => {
-      let responseData = "";
-
-      res.on("data", (chunk) => {
-        responseData += chunk;
-      });
-
-      res.on("end", () => {
-        try {
-          const response = JSON.parse(responseData);
-          resolve({ message: response.message, status: res.statusCode || 200 });
-        } catch (error) {
-          reject(error);
-        }
-      });
-    });
-
-    req.on("error", (error) => {
-      reject(error);
-    });
-
-    req.write(data);
-    req.end();
-  });
+  console.log("[promoHandler] IPC: updatePromo -", promo.mediaItemId);
+  // Type-safe call with Partial<Promo> since controller expects updates
+  return promoController.updatePromo(promo.mediaItemId, promo);
 }

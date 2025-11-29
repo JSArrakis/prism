@@ -16,12 +16,12 @@ import { useGetAllAgeGroups } from "../../services/tags/useAgeGroups";
 import { useGetAllHolidays } from "../../services/tags/useHolidays";
 
 interface MediaEditFormProps {
-  item: PrismMediaItem;
+  item: Movie | Show;
   itemType: string;
   incomingTitle: string;
   hasOriginalTitle: boolean;
-  onSave: (item: PrismMediaItem) => void;
-  onCancel: (item: PrismMediaItem) => void;
+  onSave: (item: Movie | Show) => void;
+  onCancel: (item: Movie | Show) => void;
 }
 
 const MediaEditForm: FC<MediaEditFormProps> = ({
@@ -125,7 +125,10 @@ const MediaEditForm: FC<MediaEditFormProps> = ({
 
   const [currentSelectedCategory, setCurrentSelectedCategory] =
     useState<string>(TAG_CATEGORIES.ALL);
-  const [tagChipList, setTagChipList] = useState<string[]>(item.tags);
+  const [tagChipList, setTagChipList] = useState<string[]>(
+    item.tags.map((t) => t.name)
+  );
+  const [tagObjectList, setTagObjectList] = useState<Tag[]>(item.tags);
   const [selectedTagList, setSelectedTagList] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>(
     TAG_CATEGORIES.ALL
@@ -217,16 +220,32 @@ const MediaEditForm: FC<MediaEditFormProps> = ({
   // ============== Tag Controls ===============
 
   const handleAddChip = () => {
-    const selectedTag = tagListRef.current?.value;
+    const selectedTagId = tagListRef.current?.value;
+    const selectedTagName =
+      tagListRef.current?.options[tagListRef.current.selectedIndex]?.text;
 
-    if (selectedTag && !tagChipList.includes(selectedTag)) {
-      setTagChipList([...tagChipList, selectedTag]);
+    if (
+      selectedTagId &&
+      selectedTagName &&
+      !tagChipList.includes(selectedTagName)
+    ) {
+      const tagObject = allTags.find((tag) => tag.tagId === selectedTagId);
+      if (tagObject && !tagObjectList.some((t) => t.tagId === selectedTagId)) {
+        setTagChipList([...tagChipList, selectedTagName]);
+        setTagObjectList([...tagObjectList, tagObject]);
+      }
     }
     setTagListSearchTerm("");
   };
 
-  const handleRemoveChip = (chip: string) => {
-    setTagChipList(tagChipList.filter((item) => item !== chip));
+  const handleRemoveChip = (chipName: string) => {
+    const index = tagChipList.indexOf(chipName);
+    if (index > -1) {
+      const newChipList = tagChipList.filter((item) => item !== chipName);
+      const newObjectList = tagObjectList.filter((_, i) => i !== index);
+      setTagChipList(newChipList);
+      setTagObjectList(newObjectList);
+    }
   };
 
   // +++++++++++++++++++++++++++++++++++++++++++
@@ -234,21 +253,20 @@ const MediaEditForm: FC<MediaEditFormProps> = ({
   // +++++++++++++++++++++++++++++++++++++++++++
 
   const [displayEpisodes, setDisplayEpisodes] = useState(false);
-  const [savedEpisodes, setSavedEpisodes] = useState<PrismEpisodeItem[]>([]);
-  const [newEpisodes, setNewEpisodes] = useState<PrismEpisodeItem[]>([]);
-  const [episodeList, setEpisodeList] = useState<PrismEpisodeItem[]>([]);
-  const [selectedEpisode, setSelectedEpisode] =
-    useState<PrismEpisodeItem | null>(null);
+  const [savedEpisodes, setSavedEpisodes] = useState<Episode[]>([]);
+  const [newEpisodes, setNewEpisodes] = useState<Episode[]>([]);
+  const [episodeList, setEpisodeList] = useState<Episode[]>([]);
+  const [selectedEpisode, setSelectedEpisode] = useState<Episode | null>(null);
   const [showEditEpisodeModal, setShowEditEpisodeModal] = useState(false);
 
   useEffect(() => {
-    if (item.episodes) {
+    if ("episodes" in item && item.episodes) {
       setSavedEpisodes(item.episodes);
     }
-  }, [item.episodes]);
+  }, ["episodes" in item ? item.episodes : undefined]);
 
   useEffect(() => {
-    let currentEpisodes: PrismEpisodeItem[] = [];
+    let currentEpisodes: Episode[] = [];
     const sequencedEpisodes = savedEpisodes.filter(
       (episode) => episode.episodeNumber !== undefined
     );
@@ -260,9 +278,7 @@ const MediaEditForm: FC<MediaEditFormProps> = ({
   }, [newEpisodes, savedEpisodes]);
 
   const [episodeSearchTerm, setEpisodeSearchTerm] = useState("");
-  const [filteredEpisodeList, setFilteredEpisodeList] = useState<
-    PrismEpisodeItem[]
-  >([]);
+  const [filteredEpisodeList, setFilteredEpisodeList] = useState<Episode[]>([]);
   const [episodeSearchCategory, setEpisodeSearchCategory] = useState<string>(
     EPISODE_SEARCH_CATEGORIES.PATH
   );
@@ -288,7 +304,7 @@ const MediaEditForm: FC<MediaEditFormProps> = ({
             return item.title?.toLowerCase().includes(searchTerm);
           case EPISODE_SEARCH_CATEGORIES.TAGS:
             return item.tags.some((tag) =>
-              tag.toLowerCase().includes(searchTerm)
+              tag.name.toLowerCase().includes(searchTerm)
             );
           case EPISODE_SEARCH_CATEGORIES.SEASON:
             return item.season?.toString().includes(searchTerm);
@@ -306,19 +322,16 @@ const MediaEditForm: FC<MediaEditFormProps> = ({
 
   const searchEpisodesRef = useRef<HTMLInputElement>(null);
 
-  const onRemoveEpisode = (item: PrismEpisodeItem) => {
-    const newEpisodeList: PrismEpisodeItem[] = episodeList.filter(
+  const onRemoveEpisode = (item: Episode) => {
+    const newEpisodeList: Episode[] = episodeList.filter(
       (ep) => ep.mediaItemId !== item.mediaItemId
     );
 
     setEpisodeList(newEpisodeList);
   };
 
-  const onUpdateEpisodeSequence = (
-    item: PrismEpisodeItem,
-    sequence: number | null
-  ) => {
-    const newEpisodeList: PrismEpisodeItem[] = episodeList.map((originalItem) =>
+  const onUpdateEpisodeSequence = (item: Episode, sequence: number | null) => {
+    const newEpisodeList: Episode[] = episodeList.map((originalItem) =>
       originalItem.mediaItemId === item.mediaItemId
         ? { ...originalItem, episodeNumber: sequence ?? undefined }
         : originalItem
@@ -330,18 +343,25 @@ const MediaEditForm: FC<MediaEditFormProps> = ({
   const onAddEpisode = async () => {
     const filePaths = await window.electron.openFileDialogHandler();
     if (filePaths.length > 0) {
-      const newEpisodes = filePaths.map((episodePath: string) => ({
-        mediaItemId: normalizeItem(episodePath),
-        title: "",
-        path: episodePath,
-        tags: [],
-      }));
+      const newEpisodes = filePaths.map(
+        (episodePath: string) =>
+          ({
+            mediaItemId: normalizeItem(episodePath),
+            showItemId: itemType === "show" ? (item as Show).mediaItemId : "",
+            title: "",
+            path: episodePath,
+            season: "",
+            episode: "",
+            episodeNumber: undefined,
+            tags: [],
+          } as Episode)
+      );
 
       setNewEpisodes((prev) => [...prev, ...newEpisodes]);
     }
   };
 
-  const onEditEpisode = (item: PrismEpisodeItem) => {
+  const onEditEpisode = (item: Episode) => {
     setSelectedEpisode(item);
     setShowEditEpisodeModal(true);
   };
@@ -351,7 +371,7 @@ const MediaEditForm: FC<MediaEditFormProps> = ({
     setSelectedEpisode(null);
   };
 
-  const onUpdateEpisode = (item: PrismEpisodeItem) => {
+  const onUpdateEpisode = (item: Episode) => {
     console.log("ON UPDATE EPISODE", item);
     // Remove incoming episode from episdodeList
     const updatedEpisodeList = episodeList.filter(
@@ -391,7 +411,7 @@ const MediaEditForm: FC<MediaEditFormProps> = ({
   const curationListRef = useRef<HTMLDivElement>(null);
 
   const handleSectionToggle = () => {
-    if (item.episodes) {
+    if ("episodes" in item && item.episodes) {
       setDisplayEpisodes(!displayEpisodes);
     }
   };
@@ -445,18 +465,21 @@ const MediaEditForm: FC<MediaEditFormProps> = ({
       return;
     }
 
-    const newTags = tagChipList.length > 0 ? tagChipList : ["Default"];
+    const newTags =
+      tagObjectList.length > 0
+        ? tagObjectList
+        : [{ tagId: "", name: "Default", type: "Aesthetic" } as Tag];
 
-    let updatedItem: PrismMediaItem = {
+    let updatedItem: Movie | Show = {
       ...item,
       title,
       alias,
       imdb,
       tags: newTags,
-    };
+    } as Movie | Show;
 
-    if (item.episodes) {
-      updatedItem.episodes = episodeList;
+    if ("episodes" in item && item.episodes) {
+      (updatedItem as Show).episodes = episodeList as Episode[];
     }
 
     onSave(updatedItem);
@@ -491,7 +514,7 @@ const MediaEditForm: FC<MediaEditFormProps> = ({
           <span className="material-symbols-rounded">close</span>
         </div>
       </div>
-      {item.path && (
+      {"path" in item && item.path && (
         <div className={styles.fileContainer}>
           <div className={styles.fileLabel}>FILE:</div>
           <div className={styles.fileNameContainer}>
@@ -556,18 +579,26 @@ const MediaEditForm: FC<MediaEditFormProps> = ({
           <div className={styles.curationListContainer}>
             <div className={styles.curationList} ref={curationListRef}>
               {itemType === "show"
-                ? item.blocks?.map((curationItem) => (
-                    <CurationItem
-                      key={curationItem.curationRefId}
-                      curationItem={curationItem}
-                    />
-                  ))
-                : item.collections?.map((collection) => (
-                    <CurationItem
-                      key={collection.curationRefId}
-                      curationItem={collection}
-                    />
-                  ))}
+                ? "blocks" in item && item.blocks
+                  ? (item.blocks as PrismCurationReference[])?.map(
+                      (curationItem: PrismCurationReference) => (
+                        <CurationItem
+                          key={curationItem.curationRefId}
+                          curationItem={curationItem}
+                        />
+                      )
+                    )
+                  : null
+                : "collections" in item && item.collections
+                ? (item.collections as PrismCurationReference[])?.map(
+                    (collection: PrismCurationReference) => (
+                      <CurationItem
+                        key={collection.curationRefId}
+                        curationItem={collection}
+                      />
+                    )
+                  )
+                : null}
             </div>
           </div>
         </div>
@@ -575,7 +606,7 @@ const MediaEditForm: FC<MediaEditFormProps> = ({
       <div className={styles.bottomContainer}>
         {displayEpisodes ? (
           <>
-            {item.episodes && (
+            {"episodes" in item && item.episodes && (
               <div className={styles.episodesContainer}>
                 <div className={styles.episodesHeader}>
                   <div className={styles.addEpisodeContainer}>
@@ -632,7 +663,9 @@ const MediaEditForm: FC<MediaEditFormProps> = ({
             <div className={styles.tagListHeader}>
               <div
                 className={
-                  item.episodes ? styles.toggleButton : styles.disabledButton
+                  "episodes" in item && item.episodes
+                    ? styles.toggleButton
+                    : styles.disabledButton
                 }
                 onClick={() => handleSectionToggle()}
               >

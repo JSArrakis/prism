@@ -8,8 +8,8 @@ import { useGetAllSpecialtyTags } from "../../../services/tags/useSpecialtyTags"
 import { TAG_CATEGORIES } from "../../../common/constants";
 
 interface EpisodeEditFormProps {
-  episode: PrismEpisodeItem;
-  onUpdateEpisode: (item: PrismEpisodeItem) => void;
+  episode: Episode;
+  onUpdateEpisode: (item: Episode) => void;
   onClose: () => void;
 }
 
@@ -139,7 +139,10 @@ const EpisodeEditForm: FC<EpisodeEditFormProps> = ({
 
   const [currentSelectedCategory, setCurrentSelectedCategory] =
     useState<string>(TAG_CATEGORIES.ALL);
-  const [tagChipList, setTagChipList] = useState<string[]>(episode.tags);
+  const [tagChipList, setTagChipList] = useState<string[]>(
+    episode.tags.map((t) => t.name)
+  );
+  const [tagObjectList, setTagObjectList] = useState<Tag[]>(episode.tags);
   const [selectedTagList, setSelectedTagList] = useState<string[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>(
     TAG_CATEGORIES.ALL
@@ -231,16 +234,32 @@ const EpisodeEditForm: FC<EpisodeEditFormProps> = ({
   // ============== Tag Controls ===============
 
   const handleAddChip = () => {
-    const selectedTag = tagListRef.current?.value;
+    const selectedTagId = tagListRef.current?.value;
+    const selectedTagName =
+      tagListRef.current?.options[tagListRef.current.selectedIndex]?.text;
 
-    if (selectedTag && !tagChipList.includes(selectedTag)) {
-      setTagChipList([...tagChipList, selectedTag]);
+    if (
+      selectedTagId &&
+      selectedTagName &&
+      !tagChipList.includes(selectedTagName)
+    ) {
+      const tagObject = allTags.find((tag) => tag.tagId === selectedTagId);
+      if (tagObject && !tagObjectList.some((t) => t.tagId === selectedTagId)) {
+        setTagChipList([...tagChipList, selectedTagName]);
+        setTagObjectList([...tagObjectList, tagObject]);
+      }
     }
     setTagListSearchTerm("");
   };
 
-  const handleRemoveChip = (chip: string) => {
-    setTagChipList(tagChipList.filter((item) => item !== chip));
+  const handleRemoveChip = (chipName: string) => {
+    const index = tagChipList.indexOf(chipName);
+    if (index > -1) {
+      const newChipList = tagChipList.filter((item) => item !== chipName);
+      const newObjectList = tagObjectList.filter((_, i) => i !== index);
+      setTagChipList(newChipList);
+      setTagObjectList(newObjectList);
+    }
   };
 
   // +++++++++++++++++++++++++++++++++++++++++++
@@ -269,13 +288,13 @@ const EpisodeEditForm: FC<EpisodeEditFormProps> = ({
       .map((num) => num?.toString())
       .join(",");
 
-    const updatedEpisode: PrismEpisodeItem = {
+    const updatedEpisode: Episode = {
       ...episode,
       title: title,
       season: season,
       episode: episodeNumbers,
       episodeNumber: sequence,
-      tags: tagChipList,
+      tags: tagObjectList,
     };
 
     onUpdateEpisode(updatedEpisode);

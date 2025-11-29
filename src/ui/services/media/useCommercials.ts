@@ -15,7 +15,7 @@ export const useCreateCommercial = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Commercial
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.createCommercialHandler(body);
     },
@@ -29,7 +29,7 @@ export const useUpdateCommercial = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Commercial
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.updateCommercialHandler(body);
     },
@@ -43,7 +43,7 @@ export const useDeleteCommercial = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (
-      body: PrismMediaItem
+      body: Commercial
     ): Promise<{ message: string; status: number }> => {
       return await window.electron.deleteCommercialHandler(body);
     },

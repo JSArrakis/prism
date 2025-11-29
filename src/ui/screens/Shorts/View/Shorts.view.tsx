@@ -8,17 +8,13 @@ interface ShortsViewProps {
 }
 
 const ShortsView: FC<ShortsViewProps> = ({ viewModel }) => {
-  const selectedShort: PrismMediaItem = viewModel.selectedShort
+  const selectedShort: Short = viewModel.selectedShort
     ? viewModel.selectedShort
     : {
         mediaItemId: "",
         title: "",
-        alias: "",
-        imdb: "",
+        path: "",
         tags: [],
-        blocks: [],
-        episodeCount: 0,
-        episodes: [],
       };
   return (
     <div className={styles.screen}>

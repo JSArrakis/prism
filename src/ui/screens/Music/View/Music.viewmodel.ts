@@ -9,18 +9,20 @@ import {
 } from "../../../services/media/useMusicVideos";
 
 interface MusicVideosData {
-  musicVideos: PrismMediaItem[];
-  selectedMusicVideo: PrismMediaItem | null;
+  musicVideos: Music[];
+  selectedMusicVideo: Music | null;
   isEditModalOpen: boolean;
 }
 interface MusicVideosActions {
-  editMusicVideo: (musicVideo: PrismMediaItem) => void;
-  saveMusicVideo: (musicVideo: PrismMediaItem) => void;
-  onRemove: (musicVideo: PrismMediaItem) => void;
+  editMusicVideo: (musicVideo: Music) => void;
+  saveMusicVideo: (musicVideo: Music) => void;
+  onRemove: (musicVideo: Music) => void;
   addMusicVideos: () => void;
 }
 
-export interface MusicVideosViewModel extends MusicVideosData, MusicVideosActions {}
+export interface MusicVideosViewModel
+  extends MusicVideosData,
+    MusicVideosActions {}
 
 const useMusicVideosViewModel = (
   navigate: ReturnType<typeof useRootStack>
@@ -30,13 +32,13 @@ const useMusicVideosViewModel = (
   const $deleteMusicVideo = useDeleteMusicVideo();
   const $updateMusicVideo = useUpdateMusicVideo();
 
-  const [savedMusicVideos, setSavedMusicVideos] = useState<PrismMediaItem[]>([]);
+  const [savedMusicVideos, setSavedMusicVideos] = useState<Music[]>([]);
 
-  const [newMusicVideos, setNewMusicVideos] = useState<PrismMediaItem[]>([]);
+  const [newMusicVideos, setNewMusicVideos] = useState<Music[]>([]);
 
-  const [musicVideos, setMusicVideos] = useState<PrismMediaItem[]>([]);
+  const [musicVideos, setMusicVideos] = useState<Music[]>([]);
   const [isEditModalOpen, setEditModalState] = useState(false);
-  const [selectedMusicVideo, setSelectedMusicVideo] = useState<PrismMediaItem | null>(
+  const [selectedMusicVideo, setSelectedMusicVideo] = useState<Music | null>(
     null
   );
 
@@ -47,7 +49,7 @@ const useMusicVideosViewModel = (
   }, [$getMusicVideos.data]);
 
   useEffect(() => {
-    let currentMusicVideos: PrismMediaItem[] = [];
+    let currentMusicVideos: Music[] = [];
     currentMusicVideos = [...newMusicVideos, ...savedMusicVideos];
     setMusicVideos(currentMusicVideos);
   }, [newMusicVideos, savedMusicVideos]);
@@ -55,23 +57,36 @@ const useMusicVideosViewModel = (
   const addMusicVideos = async () => {
     const filePaths = await window.electron.openFileDialogHandler();
     if (filePaths.length > 0) {
-      const newMusicVideos = filePaths.map((musicVideoPath: string) => ({
-        mediaItemId: normalizeItem(musicVideoPath),
-        path: musicVideoPath,
-        tags: [],
-      }));
+      const newMusicVideosList: Music[] = filePaths.map(
+        (musicVideoPath: string) => ({
+          mediaItemId: normalizeItem(musicVideoPath),
+          title: "",
+          artist: "",
+          path: musicVideoPath,
+          tags: [] as Tag[],
+        })
+      );
 
-      setNewMusicVideos((prev) => [...prev, ...newMusicVideos]);
+      for (const musicVideo of newMusicVideosList) {
+        const existingMusicVideo = savedMusicVideos.find(
+          (m) => m.mediaItemId === musicVideo.mediaItemId
+        );
+        if (!existingMusicVideo) {
+          $createMusicVideo.mutate(musicVideo);
+        }
+      }
     }
   };
 
-  const editMusicVideo = (musicVideo: PrismMediaItem) => {
+  const editMusicVideo = (musicVideo: Music) => {
     if (isEditModalOpen) {
       setEditModalState(false);
       return;
     }
 
-    const musicVideoToEdit = musicVideos.find((m) => m.mediaItemId === musicVideo.mediaItemId);
+    const musicVideoToEdit = musicVideos.find(
+      (m) => m.mediaItemId === musicVideo.mediaItemId
+    );
     if (!musicVideoToEdit) {
       console.error("MusicVideo not found:", musicVideo);
       return;
@@ -80,7 +95,7 @@ const useMusicVideosViewModel = (
     setEditModalState(true);
   };
 
-  const saveMusicVideo = (musicVideo: PrismMediaItem) => {
+  const saveMusicVideo = (musicVideo: Music) => {
     const deepCopiedMusicVideo = JSON.parse(JSON.stringify(musicVideo));
     const existingMusicVideo = savedMusicVideos.find(
       (m) => m.mediaItemId === deepCopiedMusicVideo.mediaItemId
@@ -103,7 +118,7 @@ const useMusicVideosViewModel = (
     $createMusicVideo.mutate(deepCopiedMusicVideo);
   };
 
-  const onRemove = (item: PrismMediaItem) => {
+  const onRemove = (item: Music) => {
     setEditModalState(false);
     if (item.mediaItemId === selectedMusicVideo?.mediaItemId) {
       setSelectedMusicVideo(null);

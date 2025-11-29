@@ -11,39 +11,104 @@ type PrismCurationItem = {
   mediaItemId: string;
 };
 
-type PrismMediaItem = {
+// New backend-integrated media types
+type Movie = {
   mediaItemId: string;
-  title?: string;
+  title: string;
   alias?: string;
   imdb?: string;
-  tags: string[];
-  path?: string;
+  path: string;
+  duration?: number;
+  tags: Tag[];
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+type Commercial = {
+  mediaItemId: string;
+  title: string;
+  path: string;
+  duration?: number;
+  tags: Tag[];
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+type Short = {
+  mediaItemId: string;
+  title: string;
+  path: string;
+  duration?: number;
+  tags: Tag[];
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+type Music = {
+  mediaItemId: string;
+  title: string;
+  artist?: string;
+  path: string;
+  duration?: number;
+  tags: Tag[];
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+type Promo = {
+  mediaItemId: string;
+  title: string;
+  path: string;
+  duration?: number;
+  tags: Tag[];
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+type Bumper = {
+  mediaItemId: string;
+  title: string;
+  path: string;
+  duration?: number;
+  tags: Tag[];
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+type Show = {
+  mediaItemId: string;
+  title: string;
+  alias?: string;
+  imdb?: string;
+  durationLimit?: number;
+  firstEpisodeOverDuration?: boolean;
+  episodeCount: number;
+  tags: Tag[];
+  episodes: Episode[];
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+type Episode = {
+  mediaItemId: string;
+  showItemId: string;
+  season?: string;
+  episode?: string;
+  episodeNumber?: number;
+  title: string;
+  path: string;
   duration?: number;
   durationLimit?: number;
   overDuration?: boolean;
-  firstEpisodeOverDuration?: boolean;
-  collections?: PrismCurationReference[];
-  blocks?: PrismCurationReference[];
-  episodeCount?: number;
-  episodes?: PrismEpisodeItem[];
+  tags: Tag[];
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 type PrismCurationReference = {
   curationRefId: string;
   title: string;
   sequence: number;
-};
-
-type PrismEpisodeItem = {
-  mediaItemId: string;
-  title: string;
-  season?: string;
-  episode?: string;
-  episodeNumber?: number;
-  path: string;
-  duration?: number;
-  durationLimit?: number;
-  tags: string[];
 };
 
 type PrismSegmentedTags = {
@@ -58,17 +123,26 @@ type PrismSegmentedTags = {
 type Tag = {
   tagId: string;
   name: string;
-  subgenres?: Subgenre[];
+  type:
+    | "Aesthetic"
+    | "Era"
+    | "Genre"
+    | "Specialty"
+    | "Holiday"
+    | "AgeGroup"
+    | "MusicGenre";
   seasonStartDate?: string;
   seasonEndDate?: string;
-  holidayDate?: string;
+  explicitlyHoliday?: boolean;
   sequence?: number;
+  holidayDates?: string[];
+  exclusionTagIds?: string[];
 };
 
 type Subgenre = {
   tagId: string;
   name: string;
-}
+};
 
 type EventPayloadMapping = {
   openFileDialog: Promise<string[]>;
@@ -76,32 +150,32 @@ type EventPayloadMapping = {
   createCollection: Promise<{ message: string; status: number }>;
   deleteCollection: Promise<{ message: string; status: number }>;
   updateCollection: Promise<{ message: string; status: number }>;
-  getMovies: Promise<PrismMediaItem[]>;
+  getMovies: Promise<Movie[]>;
   createMovie: Promise<{ message: string; status: number }>;
   deleteMovie: Promise<{ message: string; status: number }>;
   updateMovie: Promise<{ message: string; status: number }>;
-  getShows: Promise<PrismMediaItem[]>;
+  getShows: Promise<Show[]>;
   createShow: Promise<{ message: string; status: number }>;
   deleteShow: Promise<{ message: string; status: number }>;
   updateShow: Promise<{ message: string; status: number }>;
-  getShorts: Promise<PrismMediaItem[]>;
+  getShorts: Promise<Short[]>;
   createShort: Promise<{ message: string; status: number }>;
   deleteShort: Promise<{ message: string; status: number }>;
   updateShort: Promise<{ message: string; status: number }>;
-  getMusic: Promise<PrismMediaItem[]>;
+  getMusic: Promise<Music[]>;
   createMusic: Promise<{ message: string; status: number }>;
   deleteMusic: Promise<{ message: string; status: number }>;
   updateMusic: Promise<{ message: string; status: number }>;
-  getCommercials: Promise<PrismMediaItem[]>;
+  getCommercials: Promise<Commercial[]>;
   createCommercial: Promise<{ message: string; status: number }>;
   deleteCommercial: Promise<{ message: string; status: number }>;
   updateCommercial: Promise<{ message: string; status: number }>;
-  getPromos: Promise<PrismMediaItem[]>;
+  getPromos: Promise<Promo[]>;
   createPromo: Promise<{ message: string; status: number }>;
   deletePromo: Promise<{ message: string; status: number }>;
   updatePromo: Promise<{ message: string; status: number }>;
-  getBumpers: Promise<PrismMediaItem[]>;
-  createBumper: Promise<{ message: string; status: number }>; 
+  getBumpers: Promise<Bumper[]>;
+  createBumper: Promise<{ message: string; status: number }>;
   deleteBumper: Promise<{ message: string; status: number }>;
   updateBumper: Promise<{ message: string; status: number }>;
   getAestheticTags: Promise<Tag[]>;
@@ -142,75 +216,75 @@ interface Window {
     updateCollectionHandler: (
       collection: PrismCurationObj
     ) => Promise<{ message: string; status: number }>;
-    getMoviesHandler: () => Promise<PrismMediaItem[]>;
+    getMoviesHandler: () => Promise<Movie[]>;
     createMovieHandler: (
-      movie: PrismMediaItem
+      movie: Movie
     ) => Promise<{ message: string; status: number }>;
     deleteMovieHandler: (
-      movie: PrismMediaItem
+      movie: Movie
     ) => Promise<{ message: string; status: number }>;
     updateMovieHandler: (
-      movie: PrismMediaItem
+      movie: Movie
     ) => Promise<{ message: string; status: number }>;
-    getShowsHandler: () => Promise<PrismMediaItem[]>;
+    getShowsHandler: () => Promise<Show[]>;
     createShowHandler: (
-      movie: PrismMediaItem
+      show: Show
     ) => Promise<{ message: string; status: number }>;
     deleteShowHandler: (
-      movie: PrismMediaItem
+      show: Show
     ) => Promise<{ message: string; status: number }>;
     updateShowHandler: (
-      movie: PrismMediaItem
+      show: Show
     ) => Promise<{ message: string; status: number }>;
-    getShortsHandler: () => Promise<PrismMediaItem[]>;
+    getShortsHandler: () => Promise<Short[]>;
     createShortHandler: (
-      short: PrismMediaItem
+      short: Short
     ) => Promise<{ message: string; status: number }>;
     deleteShortHandler: (
-      short: PrismMediaItem
+      short: Short
     ) => Promise<{ message: string; status: number }>;
     updateShortHandler: (
-      short: PrismMediaItem
+      short: Short
     ) => Promise<{ message: string; status: number }>;
-    getMusicHandler: () => Promise<PrismMediaItem[]>;
+    getMusicHandler: () => Promise<Music[]>;
     createMusicHandler: (
-      music: PrismMediaItem
+      music: Music
     ) => Promise<{ message: string; status: number }>;
     deleteMusicHandler: (
-      music: PrismMediaItem
+      music: Music
     ) => Promise<{ message: string; status: number }>;
     updateMusicHandler: (
-      music: PrismMediaItem
+      music: Music
     ) => Promise<{ message: string; status: number }>;
-    getCommercialsHandler: () => Promise<PrismMediaItem[]>;
+    getCommercialsHandler: () => Promise<Commercial[]>;
     createCommercialHandler: (
-      commercial: PrismMediaItem
+      commercial: Commercial
     ) => Promise<{ message: string; status: number }>;
     deleteCommercialHandler: (
-      commercial: PrismMediaItem
+      commercial: Commercial
     ) => Promise<{ message: string; status: number }>;
     updateCommercialHandler: (
-      commercial: PrismMediaItem
+      commercial: Commercial
     ) => Promise<{ message: string; status: number }>;
-    getPromosHandler: () => Promise<PrismMediaItem[]>;
+    getPromosHandler: () => Promise<Promo[]>;
     createPromoHandler: (
-      promo: PrismMediaItem
+      promo: Promo
     ) => Promise<{ message: string; status: number }>;
     deletePromoHandler: (
-      promo: PrismMediaItem
+      promo: Promo
     ) => Promise<{ message: string; status: number }>;
     updatePromoHandler: (
-      promo: PrismMediaItem
+      promo: Promo
     ) => Promise<{ message: string; status: number }>;
-    getBumpersHandler: () => Promise<PrismMediaItem[]>;
+    getBumpersHandler: () => Promise<Bumper[]>;
     createBumperHandler: (
-      bumper: PrismMediaItem
+      bumper: Bumper
     ) => Promise<{ message: string; status: number }>;
     deleteBumperHandler: (
-      bumper: PrismMediaItem
+      bumper: Bumper
     ) => Promise<{ message: string; status: number }>;
     updateBumperHandler: (
-      bumper: PrismMediaItem
+      bumper: Bumper
     ) => Promise<{ message: string; status: number }>;
     getAestheticTagsHandler: () => Promise<Tag[]>;
     createAestheticTagHandler: (

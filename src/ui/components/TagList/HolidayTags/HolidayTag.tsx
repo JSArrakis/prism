@@ -9,14 +9,9 @@ interface HolidayProps {
   onEdit: (item: Tag) => void;
 }
 
-const Holiday: FC<HolidayProps> = ({
-  item,
-  onSave,
-  onRemove,
-  onEdit,
-}) => {
+const Holiday: FC<HolidayProps> = ({ item, onSave, onRemove, onEdit }) => {
   const [name, setName] = useState(item.name || "");
-  const [date, setDate] = useState(item.holidayDate || "");
+  const [date, setDate] = useState(item.holidayDates?.[0] || "");
   const [hasIncomingTitle, setHasIncomingTitle] = useState(false);
   const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
   const [isTitleFlashing, setIsTitleFlashing] = useState(false);
@@ -31,10 +26,10 @@ const Holiday: FC<HolidayProps> = ({
   }, [item.name]);
 
   useEffect(() => {
-    if (item.holidayDate) {
-      setDate(item.holidayDate);
+    if (item.holidayDates?.[0]) {
+      setDate(item.holidayDates[0]);
     }
-  }, [item.holidayDate]);
+  }, [item.holidayDates]);
 
   const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
@@ -52,7 +47,7 @@ const Holiday: FC<HolidayProps> = ({
       }
       return;
     }
-    onSave({ ...item, name, holidayDate: date });
+    onSave({ ...item, name, holidayDates: [date] });
   };
 
   const handleUndo = () => {

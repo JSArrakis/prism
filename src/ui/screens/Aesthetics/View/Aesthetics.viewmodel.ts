@@ -46,6 +46,7 @@ const useAestheticsViewModel = (
     const tag: Tag = {
       tagId: item.replace(/[^a-zA-Z0-9]/g, "").toLowerCase(),
       name: item,
+      type: "Aesthetic",
     };
     $useCreateAestheticTag.mutate(tag);
     setItem("");

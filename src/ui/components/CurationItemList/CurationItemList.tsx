@@ -8,7 +8,7 @@ interface CurationItemListProps {
   curationList: PrismCurationObj[];
   formType: string;
   itemType: string;
-  mediaList: PrismMediaItem[];
+  mediaList: Movie[];
   isEditModalOpen: boolean;
   onAddItem: () => void;
   onEdit: (item: PrismCurationObj) => void;

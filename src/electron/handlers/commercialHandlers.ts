@@ -1,158 +1,41 @@
-import http from "http";
+import * as commercialController from "../controllers/commercialController.js";
 
-export async function getCommercialsHandler(): Promise<PrismMediaItem[]> {
-  return new Promise((resolve, reject) => {
-    const options = {
-      hostname: "localhost",
-      port: 3001,
-      path: "/api/admin/v1/get-all-commercials",
-      method: "GET",
-    };
-
-    const req = http.request(options, (res) => {
-      let data = "";
-
-      res.on("data", (chunk) => {
-        data += chunk;
-      });
-
-      res.on("end", () => {
-        try {
-          const shorts: PrismMediaItem[] = JSON.parse(data);
-          resolve(shorts);
-        } catch (error) {
-          reject(error);
-        }
-      });
-    });
-
-    req.on("error", (error) => {
-      reject(error);
-    });
-
-    req.end();
-  });
+export async function getCommercialsHandler(): Promise<Commercial[]> {
+  console.log("[commercialHandler] IPC: getCommercials");
+  return commercialController.getAllCommercials();
 }
 
 export async function createCommercialHandler(
-  commercial: PrismMediaItem
+  commercial: Commercial
 ): Promise<{ message: string; status: number }> {
-  return new Promise((resolve, reject) => {
-    const data = JSON.stringify(commercial);
-
-    const options = {
-      hostname: "localhost",
-      port: 3001,
-      path: "/api/admin/v1/create-commercial",
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Content-Length": data.length,
-      },
-    };
-
-    const req = http.request(options, (res) => {
-      let responseData = "";
-
-      res.on("data", (chunk) => {
-        responseData += chunk;
-      });
-
-      res.on("end", () => {
-        try {
-          const response = JSON.parse(responseData);
-          resolve({ message: response.message, status: res.statusCode || 200 });
-        } catch (error) {
-          reject(error);
-        }
-      });
-    });
-
-    req.on("error", (error) => {
-      reject(error);
-    });
-
-    req.write(data);
-    req.end();
-  });
+  console.log(
+    "[commercialHandler] IPC: createCommercial -",
+    commercial.mediaItemId
+  );
+  // Type-safe call with proper Commercial type matching backend repository
+  return commercialController.createCommercial(commercial);
 }
 
 export async function deleteCommercialHandler(
-  commercial: PrismMediaItem
+  commercial: Commercial
 ): Promise<{ message: string; status: number }> {
-  return new Promise((resolve, reject) => {
-    const mediaItemId = commercial.mediaItemId;
-
-    const options = {
-      hostname: "localhost",
-      port: 3001,
-      path: `/api/admin/v1/delete-commercial?mediaItemId=${mediaItemId}`,
-      method: "DELETE",
-    };
-
-    const req = http.request(options, (res) => {
-      let responseData = "";
-
-      res.on("data", (chunk) => {
-        responseData += chunk;
-      });
-
-      res.on("end", () => {
-        try {
-          const response = JSON.parse(responseData);
-          resolve({ message: response.message, status: res.statusCode || 200 });
-        } catch (error) {
-          reject(error);
-        }
-      });
-    });
-
-    req.on("error", (error) => {
-      reject(error);
-    });
-
-    req.end();
-  });
+  console.log(
+    "[commercialHandler] IPC: deleteCommercial -",
+    commercial.mediaItemId
+  );
+  return commercialController.deleteCommercial(commercial.mediaItemId);
 }
 
 export async function updateCommercialHandler(
-  commercial: PrismMediaItem
+  commercial: Commercial
 ): Promise<{ message: string; status: number }> {
-  return new Promise((resolve, reject) => {
-    const data = JSON.stringify(commercial);
-    const options = {
-      hostname: "localhost",
-      port: 3001,
-      path: "/api/admin/v1/update-commercial",
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        "Content-Length": data.length,
-      },
-    };
-
-    const req = http.request(options, (res) => {
-      let responseData = "";
-
-      res.on("data", (chunk) => {
-        responseData += chunk;
-      });
-
-      res.on("end", () => {
-        try {
-          const response = JSON.parse(responseData);
-          resolve({ message: response.message, status: res.statusCode || 200 });
-        } catch (error) {
-          reject(error);
-        }
-      });
-    });
-
-    req.on("error", (error) => {
-      reject(error);
-    });
-
-    req.write(data);
-    req.end();
-  });
+  console.log(
+    "[commercialHandler] IPC: updateCommercial -",
+    commercial.mediaItemId
+  );
+  // Type-safe call with Partial<Commercial> since controller expects updates
+  return commercialController.updateCommercial(
+    commercial.mediaItemId,
+    commercial
+  );
 }

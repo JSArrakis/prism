@@ -10,53 +10,50 @@ electron.contextBridge.exposeInMainWorld("electron", {
   updateCollectionHandler: async (collection: PrismCurationObj) =>
     await ipcInvoke("updateCollection", collection),
   getMoviesHandler: async () => await ipcInvoke("getMovies"),
-  createMovieHandler: async (movie: PrismMediaItem) =>
+  createMovieHandler: async (movie: Movie) =>
     await ipcInvoke("createMovie", movie),
-  deleteMovieHandler: async (movie: PrismMediaItem) =>
+  deleteMovieHandler: async (movie: Movie) =>
     await ipcInvoke("deleteMovie", movie),
-  updateMovieHandler: async (movie: PrismMediaItem) =>
+  updateMovieHandler: async (movie: Movie) =>
     await ipcInvoke("updateMovie", movie),
   getShowsHandler: async () => await ipcInvoke("getShows"),
-  createShowHandler: async (show: PrismMediaItem) =>
-    await ipcInvoke("createShow", show),
-  deleteShowHandler: async (show: PrismMediaItem) =>
-    await ipcInvoke("deleteShow", show),
-  updateShowHandler: async (show: PrismMediaItem) =>
-    await ipcInvoke("updateShow", show),
+  createShowHandler: async (show: Show) => await ipcInvoke("createShow", show),
+  deleteShowHandler: async (show: Show) => await ipcInvoke("deleteShow", show),
+  updateShowHandler: async (show: Show) => await ipcInvoke("updateShow", show),
   getShortsHandler: async () => await ipcInvoke("getShorts"),
-  createShortHandler: async (short: PrismMediaItem) =>
+  createShortHandler: async (short: Short) =>
     await ipcInvoke("createShort", short),
-  deleteShortHandler: async (short: PrismMediaItem) =>
+  deleteShortHandler: async (short: Short) =>
     await ipcInvoke("deleteShort", short),
-  updateShortHandler: async (short: PrismMediaItem) =>
+  updateShortHandler: async (short: Short) =>
     await ipcInvoke("updateShort", short),
   getMusicHandler: async () => await ipcInvoke("getMusic"),
-  createMusicHandler: async (music: PrismMediaItem) =>
+  createMusicHandler: async (music: Music) =>
     await ipcInvoke("createMusic", music),
-  deleteMusicHandler: async (music: PrismMediaItem) =>
+  deleteMusicHandler: async (music: Music) =>
     await ipcInvoke("deleteMusic", music),
-  updateMusicHandler: async (music: PrismMediaItem) =>
+  updateMusicHandler: async (music: Music) =>
     await ipcInvoke("updateMusic", music),
   getCommercialsHandler: async () => await ipcInvoke("getCommercials"),
-  createCommercialHandler: async (commercial: PrismMediaItem) =>
+  createCommercialHandler: async (commercial: Commercial) =>
     await ipcInvoke("createCommercial", commercial),
-  deleteCommercialHandler: async (commercial: PrismMediaItem) =>
+  deleteCommercialHandler: async (commercial: Commercial) =>
     await ipcInvoke("deleteCommercial", commercial),
-  updateCommercialHandler: async (commercial: PrismMediaItem) =>
+  updateCommercialHandler: async (commercial: Commercial) =>
     await ipcInvoke("updateCommercial", commercial),
   getPromosHandler: async () => await ipcInvoke("getPromos"),
-  createPromoHandler: async (promo: PrismMediaItem) =>
+  createPromoHandler: async (promo: Promo) =>
     await ipcInvoke("createPromo", promo),
-  deletePromoHandler: async (promo: PrismMediaItem) =>
+  deletePromoHandler: async (promo: Promo) =>
     await ipcInvoke("deletePromo", promo),
-  updatePromoHandler: async (promo: PrismMediaItem) =>
+  updatePromoHandler: async (promo: Promo) =>
     await ipcInvoke("updatePromo", promo),
   getBumpersHandler: async () => await ipcInvoke("getBumpers"),
-  createBumperHandler: async (bumper: PrismMediaItem) =>
+  createBumperHandler: async (bumper: Bumper) =>
     await ipcInvoke("createBumper", bumper),
-  deleteBumperHandler: async (bumper: PrismMediaItem) =>
+  deleteBumperHandler: async (bumper: Bumper) =>
     await ipcInvoke("deleteBumper", bumper),
-  updateBumperHandler: async (bumper: PrismMediaItem) =>
+  updateBumperHandler: async (bumper: Bumper) =>
     await ipcInvoke("updateBumper", bumper),
   getAestheticTagsHandler: async () => await ipcInvoke("getAestheticTags"),
   createAestheticTagHandler: async (tag: Tag) =>

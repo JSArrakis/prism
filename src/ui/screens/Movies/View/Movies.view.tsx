@@ -8,10 +8,9 @@ interface MoviesViewProps {
 }
 
 const MoviesView: FC<MoviesViewProps> = ({ viewModel }) => {
-
   const selectedMovie = viewModel.selectedMovie
     ? viewModel.selectedMovie
-    : { mediaItemId: "", title: "", path: "", tags: [] };
+    : { mediaItemId: "", title: "", path: "", tags: [] as Tag[] };
 
   return (
     <div className={styles.screen}>

@@ -3,11 +3,11 @@ import styles from "./MediaListItem.module.css";
 import { DEFAULT_TAG } from "../../../common/constants";
 
 interface MediaListItemProps {
-  item: PrismMediaItem;
+  item: Movie | Show;
   setNewTitle: (title: string) => void;
-  onEdit: (item: PrismMediaItem) => void;
-  onSave: (item: PrismMediaItem) => void;
-  onRemove: (item: PrismMediaItem) => void;
+  onEdit: (item: Movie | Show) => void;
+  onSave: (item: Movie | Show) => void;
+  onRemove: (item: Movie | Show) => void;
 }
 
 const MediaListItem: FC<MediaListItemProps> = ({
@@ -48,8 +48,10 @@ const MediaListItem: FC<MediaListItemProps> = ({
 
     console.log("Saving title:", title);
 
-    const tags: string[] = [DEFAULT_TAG];
-    onSave({ ...item, title, tags });
+    const tags: Tag[] = [
+      { tagId: "", name: DEFAULT_TAG, type: "Aesthetic" } as Tag,
+    ];
+    onSave({ ...item, title, tags } as Movie | Show);
   };
 
   const handleUndo = () => {
@@ -97,7 +99,7 @@ const MediaListItem: FC<MediaListItemProps> = ({
             />
           </div>
         )}
-        {item.path && (
+        {"path" in item && item.path && (
           <div className={styles.itemPathContainer}>
             <div className={styles.itemPath}>{getFileName(item.path)}</div>
           </div>

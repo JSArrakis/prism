@@ -9,14 +9,14 @@ import {
 } from "../../../services/media/useBumpers";
 
 interface BumpersData {
-  bumpers: PrismMediaItem[];
-  selectedBumper: PrismMediaItem | null;
+  bumpers: Bumper[];
+  selectedBumper: Bumper | null;
   isEditModalOpen: boolean;
 }
 interface BumpersActions {
-  editBumper: (bumper: PrismMediaItem) => void;
-  saveBumper: (bumper: PrismMediaItem) => void;
-  onRemove: (bumper: PrismMediaItem) => void;
+  editBumper: (bumper: Bumper) => void;
+  saveBumper: (bumper: Bumper) => void;
+  onRemove: (bumper: Bumper) => void;
   addBumpers: () => void;
 }
 
@@ -30,15 +30,13 @@ const useBumpersViewModel = (
   const $deleteBumper = useDeleteBumper();
   const $updateBumper = useUpdateBumper();
 
-  const [savedBumpers, setSavedBumpers] = useState<PrismMediaItem[]>([]);
+  const [savedBumpers, setSavedBumpers] = useState<Bumper[]>([]);
 
-  const [newBumpers, setNewBumpers] = useState<PrismMediaItem[]>([]);
+  const [newBumpers, setNewBumpers] = useState<Bumper[]>([]);
 
-  const [bumpers, setBumpers] = useState<PrismMediaItem[]>([]);
+  const [bumpers, setBumpers] = useState<Bumper[]>([]);
   const [isEditModalOpen, setEditModalState] = useState(false);
-  const [selectedBumper, setSelectedBumper] = useState<PrismMediaItem | null>(
-    null
-  );
+  const [selectedBumper, setSelectedBumper] = useState<Bumper | null>(null);
 
   useEffect(() => {
     if ($getBumpers.data) {
@@ -48,7 +46,7 @@ const useBumpersViewModel = (
   }, [$getBumpers.data]);
 
   useEffect(() => {
-    let currentBumpers: PrismMediaItem[] = [];
+    let currentBumpers: Bumper[] = [];
     currentBumpers = [...newBumpers, ...savedBumpers];
     setBumpers(currentBumpers);
   }, [newBumpers, savedBumpers]);
@@ -56,23 +54,33 @@ const useBumpersViewModel = (
   const addBumpers = async () => {
     const filePaths = await window.electron.openFileDialogHandler();
     if (filePaths.length > 0) {
-      const newBumpers = filePaths.map((bumperPath: string) => ({
+      const newBumpersList: Bumper[] = filePaths.map((bumperPath: string) => ({
         mediaItemId: normalizeItem(bumperPath),
+        title: "",
         path: bumperPath,
-        tags: [],
+        tags: [] as Tag[],
       }));
 
-      setNewBumpers((prev) => [...prev, ...newBumpers]);
+      for (const bumper of newBumpersList) {
+        const existingBumper = savedBumpers.find(
+          (m) => m.mediaItemId === bumper.mediaItemId
+        );
+        if (!existingBumper) {
+          $createBumper.mutate(bumper);
+        }
+      }
     }
   };
 
-  const editBumper = (bumper: PrismMediaItem) => {
+  const editBumper = (bumper: Bumper) => {
     if (isEditModalOpen) {
       setEditModalState(false);
       return;
     }
 
-    const bumperToEdit = bumpers.find((m) => m.mediaItemId === bumper.mediaItemId);
+    const bumperToEdit = bumpers.find(
+      (m) => m.mediaItemId === bumper.mediaItemId
+    );
     if (!bumperToEdit) {
       console.error("Bumper not found:", bumper);
       return;
@@ -81,7 +89,7 @@ const useBumpersViewModel = (
     setEditModalState(true);
   };
 
-  const saveBumper = (bumper: PrismMediaItem) => {
+  const saveBumper = (bumper: Bumper) => {
     const deepCopiedBumper = JSON.parse(JSON.stringify(bumper));
     const existingBumper = savedBumpers.find(
       (m) => m.mediaItemId === deepCopiedBumper.mediaItemId
@@ -104,7 +112,7 @@ const useBumpersViewModel = (
     $createBumper.mutate(deepCopiedBumper);
   };
 
-  const onRemove = (item: PrismMediaItem) => {
+  const onRemove = (item: Bumper) => {
     setEditModalState(false);
     if (item.mediaItemId === selectedBumper?.mediaItemId) {
       setSelectedBumper(null);

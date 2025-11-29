@@ -2,8 +2,8 @@ import { FC } from "react";
 import styles from "./MediaItem.module.css";
 
 interface MediaItemProps {
-  item: PrismMediaItem;
-  onAdd: (item: PrismMediaItem) => void;
+  item: Movie;
+  onAdd: (item: Movie) => void;
 }
 
 const MediaItem: FC<MediaItemProps> = ({ item, onAdd }) => {

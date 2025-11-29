@@ -5,7 +5,7 @@ import AddedMediaItem from "./AddedMediaItem/AddedMediaItem";
 
 interface CurationEditFormProps {
   curationItem: PrismCurationObj;
-  mediaList: PrismMediaItem[];
+  mediaList: Movie[];
   formType: string;
   itemType: string;
   onCancel: (item: PrismCurationObj) => void;
@@ -30,9 +30,7 @@ const CurationEditForm: FC<CurationEditFormProps> = ({
   const [currentItemCurationList, setCurrentItemCurationList] = useState<
     PrismCurationItem[]
   >([]);
-  const [filteredMediaList, setFilteredMediaList] = useState<PrismMediaItem[]>(
-    []
-  );
+  const [filteredMediaList, setFilteredMediaList] = useState<Movie[]>([]);
   const titleRef = useRef<HTMLInputElement>(null);
 
   // ============== Search States ==============
@@ -92,7 +90,7 @@ const CurationEditForm: FC<CurationEditFormProps> = ({
 
   // ============== List Controls ==============
 
-  const onAdd = (item: PrismMediaItem) => {
+  const onAdd = (item: Movie) => {
     const newCurationItemList: PrismCurationItem[] = [
       ...currentItemCurationList,
       {
@@ -101,7 +99,7 @@ const CurationEditForm: FC<CurationEditFormProps> = ({
       },
     ];
 
-    const newFilteredMediaList: PrismMediaItem[] = filteredMediaList.filter(
+    const newFilteredMediaList: Movie[] = filteredMediaList.filter(
       (media) => media.mediaItemId !== item.mediaItemId
     );
 
@@ -124,9 +122,9 @@ const CurationEditForm: FC<CurationEditFormProps> = ({
       return;
     }
 
-    const newFilteredMediaList: PrismMediaItem[] = [
+    const newFilteredMediaList: Movie[] = [
       ...filteredMediaList,
-      mediaItemToAddBack,
+      mediaItemToAddBack as Movie,
     ];
 
     setCurrentItemCurationList(newCurationItemList);
