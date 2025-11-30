@@ -78,9 +78,6 @@ export function getTagsByType(type: string): Tag[] {
 
   const tags = tagRepository.findByType(type);
   console.log("[tagController] Found", tags.length, "tags for type:", type);
-  if (tags.length === 0) {
-    throw new Error(`No tags found for type ${type}`);
-  }
 
   return tags;
 }

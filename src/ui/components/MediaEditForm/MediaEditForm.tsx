@@ -220,17 +220,21 @@ const MediaEditForm: FC<MediaEditFormProps> = ({
   // ============== Tag Controls ===============
 
   const handleAddChip = () => {
-    const selectedTagId = tagListRef.current?.value;
-    const selectedTagName =
-      tagListRef.current?.options[tagListRef.current.selectedIndex]?.text;
+    const selectedIndex = tagListRef.current?.selectedIndex ?? -1;
+    if (selectedIndex === -1) return;
 
-    if (
-      selectedTagId &&
-      selectedTagName &&
-      !tagChipList.includes(selectedTagName)
-    ) {
-      const tagObject = allTags.find((tag) => tag.tagId === selectedTagId);
-      if (tagObject && !tagObjectList.some((t) => t.tagId === selectedTagId)) {
+    const selectedOption = tagListRef.current?.options[selectedIndex];
+    if (!selectedOption) return;
+
+    const selectedTagName = selectedOption.text;
+
+    if (selectedTagName && !tagChipList.includes(selectedTagName)) {
+      // Find the tag object by name in allTags
+      const tagObject = allTags.find((tag) => tag.name === selectedTagName);
+      if (
+        tagObject &&
+        !tagObjectList.some((t) => t.tagId === tagObject.tagId)
+      ) {
         setTagChipList([...tagChipList, selectedTagName]);
         setTagObjectList([...tagObjectList, tagObject]);
       }
